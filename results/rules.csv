@@ -1,0 +1,9 @@
+rule_set,strict,visible,false_positive_nondoc,marks
+R1~R7 (처음 버전),5,5,0,...fSS....SS..f.f.S.
+R1~R8 (최종: + 볼록 껍질),7,10,0,..ffSS.Sv.SS.vS.fvSf
++ R9 근사 허용 오차 2%→5%까지 키우기,6,9,0,.fffSf.SvfSS.vS.fvSf
++ R10 밝기·채도 분할 (엣지 실패 시),7,12,3,fvffSSfSvfSS.vSvfvSf
++ R11 최소 회전 직사각형 (실패 시),7,10,0,ffffSSfSvfSSfvSffvSf
++ R12 사진 전체 (실패 시),7,10,6,ffffSSfSvfSSfvSffvSf
++ R10 + R12,7,12,6,fvffSSfSvfSSfvSvfvSf
+R10만 (엣지 대신 밝기·채도 분할),9,13,3,fvSvSSfSvfSS.fSvSfSf

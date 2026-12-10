@@ -1,0 +1,699 @@
+{
+ "criterion": "max corner error <= 0.02 * diagonal",
+ "final": {
+  "params": {
+   "detect_max_side": 800,
+   "blur_ksize": 7,
+   "canny_low": 50,
+   "canny_high": 150,
+   "dilate_iter": 1,
+   "min_area_ratio": 0.1,
+   "approx_eps_ratio": 0.02,
+   "top_k": 10,
+   "use_hull": true,
+   "eps_max": null,
+   "thresh_block": 21,
+   "thresh_c": 10,
+   "auto_aspect": true
+  },
+  "strict": 7,
+  "visible": 10,
+  "found": 14,
+  "by_row": {
+   "단순 배경 + 정면": [
+    5,
+    4
+   ],
+   "그림자": [
+    5,
+    0
+   ],
+   "45도 이상 기울어짐": [
+    5,
+    2
+   ],
+   "복잡한 배경": [
+    5,
+    1
+   ]
+  },
+  "records": [
+   {
+    "id": 0,
+    "file": "광택 테이블 위 한국어 거래명세서.png",
+    "row": "그림자",
+    "lighting": "그림자",
+    "angle": "약한 원근",
+    "background": "보통",
+    "doc_type": "거래명세서",
+    "corners_in_frame": 1,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 13.1,
+    "quad": null
+   },
+   {
+    "id": 1,
+    "file": "교육 과정 참가 신청서와 문구류가 놓인 책상-4.png",
+    "row": "복잡한 배경",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "복잡",
+    "doc_type": "신청서",
+    "corners_in_frame": 4,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 6.8,
+    "quad": null
+   },
+   {
+    "id": 2,
+    "file": "교육 프로그램 신청서가 놓인 책상-4.png",
+    "row": "45도 이상 기울어짐",
+    "lighting": "균일",
+    "angle": "강한 원근",
+    "background": "보통",
+    "doc_type": "신청서",
+    "corners_in_frame": 3,
+    "found": true,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": 992.8,
+    "max_err_pct": 54.85,
+    "iou_visible": 0.411,
+    "mark": "f",
+    "ms": 19.3,
+    "quad": [
+     [
+      282.3999938964844,
+      139.39999389648438
+     ],
+     [
+      693.2000122070312,
+      0.0
+     ],
+     [
+      946.5999755859375,
+      9.0
+     ],
+     [
+      425.3999938964844,
+      1084.199951171875
+     ]
+    ]
+   },
+   {
+    "id": 3,
+    "file": "구겨진 코디세이 동료평가 운영 기준서-4.png",
+    "row": "복잡한 배경",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "복잡",
+    "doc_type": "안내문",
+    "corners_in_frame": 1,
+    "found": true,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": 719.6,
+    "max_err_pct": 39.76,
+    "iou_visible": 0.121,
+    "mark": "f",
+    "ms": 16.7,
+    "quad": [
+     [
+      172.0,
+      535.7999877929688
+     ],
+     [
+      941.2000122070312,
+      494.1000061035156
+     ],
+     [
+      923.0999755859375,
+      718.5999755859375
+     ],
+     [
+      181.0,
+      743.9000244140625
+     ]
+    ]
+   },
+   {
+    "id": 4,
+    "file": "깔끔한 서비스 이용 신청서-1.png",
+    "row": "단순 배경 + 정면",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "단순",
+    "doc_type": "신청서",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 3.4,
+    "max_err_pct": 0.19,
+    "iou_visible": 0.996,
+    "mark": "S",
+    "ms": 21.2,
+    "quad": [
+     [
+      65.19999694824219,
+      50.70000076293945
+     ],
+     [
+      1026.300048828125,
+      45.20000076293945
+     ],
+     [
+      1026.300048828125,
+      1393.699951171875
+     ],
+     [
+      65.19999694824219,
+      1391.9000244140625
+     ]
+    ]
+   },
+   {
+    "id": 5,
+    "file": "나무 책상 위 장보기 영수증-1.png",
+    "row": "복잡한 배경",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "복잡",
+    "doc_type": "영수증",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 7.9,
+    "max_err_pct": 0.44,
+    "iou_visible": 0.985,
+    "mark": "S",
+    "ms": 14.9,
+    "quad": [
+     [
+      224.39999389648438,
+      162.89999389648438
+     ],
+     [
+      742.0999755859375,
+      153.8000030517578
+     ],
+     [
+      847.0999755859375,
+      1283.300048828125
+     ],
+     [
+      229.89999389648438,
+      1317.699951171875
+     ]
+    ]
+   },
+   {
+    "id": 6,
+    "file": "대리석 위 마켓365 영수증-6.png",
+    "row": "그림자",
+    "lighting": "그림자",
+    "angle": "약한 원근",
+    "background": "보통",
+    "doc_type": "영수증",
+    "corners_in_frame": 4,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 6.4,
+    "quad": null
+   },
+   {
+    "id": 7,
+    "file": "마켓24 서울역점 구매 영수증-2.png",
+    "row": "45도 이상 기울어짐",
+    "lighting": "균일",
+    "angle": "강한 원근",
+    "background": "단순",
+    "doc_type": "영수증",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 16.5,
+    "max_err_pct": 0.91,
+    "iou_visible": 0.979,
+    "mark": "S",
+    "ms": 11.1,
+    "quad": [
+     [
+      345.70001220703125,
+      143.0
+     ],
+     [
+      809.0999755859375,
+      39.79999923706055
+     ],
+     [
+      1174.699951171875,
+      848.9000244140625
+     ],
+     [
+      559.2999877929688,
+      1071.5
+     ]
+    ]
+   },
+   {
+    "id": 8,
+    "file": "중앙병원 진료 신청서-5.png",
+    "row": "그림자",
+    "lighting": "그림자",
+    "angle": "강한 원근",
+    "background": "보통",
+    "doc_type": "신청서",
+    "corners_in_frame": 3,
+    "found": true,
+    "strict": false,
+    "visible_ok": true,
+    "max_err_px": 119.3,
+    "max_err_pct": 6.59,
+    "iou_visible": 0.955,
+    "mark": "v",
+    "ms": 14.0,
+    "quad": [
+     [
+      133.89999389648438,
+      137.60000610351562
+     ],
+     [
+      1071.5,
+      3.5999999046325684
+     ],
+     [
+      1415.4000244140625,
+      881.5
+     ],
+     [
+      324.0,
+      1084.199951171875
+     ]
+    ]
+   },
+   {
+    "id": 9,
+    "file": "책상 위 진단서와 파란 펜-5.png",
+    "row": "복잡한 배경",
+    "lighting": "균일",
+    "angle": "약한 원근",
+    "background": "복잡",
+    "doc_type": "진단서",
+    "corners_in_frame": 1,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 11.0,
+    "quad": null
+   },
+   {
+    "id": 10,
+    "file": "컴퓨터 비전 문서 스캐너 테스트 페이지-1.png",
+    "row": "단순 배경 + 정면",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "단순",
+    "doc_type": "테스트 페이지",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 3.4,
+    "max_err_pct": 0.19,
+    "iou_visible": 0.995,
+    "mark": "S",
+    "ms": 23.8,
+    "quad": [
+     [
+      41.599998474121094,
+      32.599998474121094
+     ],
+     [
+      1404.5999755859375,
+      32.599998474121094
+     ],
+     [
+      1408.199951171875,
+      1051.5999755859375
+     ],
+     [
+      41.599998474121094,
+      1048.0
+     ]
+    ]
+   },
+   {
+    "id": 11,
+    "file": "코디마트 한국어 영수증 flat-lay-2.png",
+    "row": "단순 배경 + 정면",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "단순",
+    "doc_type": "영수증",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 7.9,
+    "max_err_pct": 0.43,
+    "iou_visible": 0.988,
+    "mark": "S",
+    "ms": 17.6,
+    "quad": [
+     [
+      173.8000030517578,
+      10.899999618530273
+     ],
+     [
+      917.7000122070312,
+      9.0
+     ],
+     [
+      915.9000244140625,
+      1431.699951171875
+     ],
+     [
+      164.6999969482422,
+      1431.699951171875
+     ]
+    ]
+   },
+   {
+    "id": 12,
+    "file": "코디세이 동료평가 운영 안내문-3.png",
+    "row": "그림자",
+    "lighting": "그림자",
+    "angle": "강한 원근",
+    "background": "보통",
+    "doc_type": "안내문",
+    "corners_in_frame": 1,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 10.2,
+    "quad": null
+   },
+   {
+    "id": 13,
+    "file": "코디세이 랩 홍길동 명함-3.png",
+    "row": "45도 이상 기울어짐",
+    "lighting": "균일",
+    "angle": "강한 원근",
+    "background": "보통",
+    "doc_type": "명함",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": false,
+    "visible_ok": true,
+    "max_err_px": 84.9,
+    "max_err_pct": 4.42,
+    "iou_visible": 0.946,
+    "mark": "v",
+    "ms": 10.8,
+    "quad": [
+     [
+      204.8000030517578,
+      351.1000061035156
+     ],
+     [
+      729.4000244140625,
+      179.6999969482422
+     ],
+     [
+      1400.300048828125,
+      430.5
+     ],
+     [
+      1149.5,
+      877.7999877929688
+     ]
+    ]
+   },
+   {
+    "id": 14,
+    "file": "패턴 매트 위 배송 운송장-6.png",
+    "row": "45도 이상 기울어짐",
+    "lighting": "반사",
+    "angle": "강한 원근",
+    "background": "복잡",
+    "doc_type": "운송장",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 8.5,
+    "max_err_pct": 0.47,
+    "iou_visible": 0.985,
+    "mark": "S",
+    "ms": 24.8,
+    "quad": [
+     [
+      124.9000015258789,
+      114.0
+     ],
+     [
+      1086.0,
+      347.5
+     ],
+     [
+      1386.5,
+      854.2999877929688
+     ],
+     [
+      358.3999938964844,
+      988.2999877929688
+     ]
+    ]
+   },
+   {
+    "id": 15,
+    "file": "프로그램 참가 신청서 문서-3.png",
+    "row": "45도 이상 기울어짐",
+    "lighting": "그림자",
+    "angle": "강한 원근",
+    "background": "보통",
+    "doc_type": "신청서",
+    "corners_in_frame": 2,
+    "found": false,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": null,
+    "max_err_pct": null,
+    "iou_visible": 0.0,
+    "mark": ".",
+    "ms": 6.6,
+    "quad": null
+   },
+   {
+    "id": 16,
+    "file": "한국어 교육과정 신청서 양식-1.png",
+    "row": "단순 배경 + 정면",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "단순",
+    "doc_type": "신청서",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": 686.4,
+    "max_err_pct": 37.58,
+    "iou_visible": 0.097,
+    "mark": "f",
+    "ms": 10.1,
+    "quad": [
+     [
+      54.0,
+      644.9000244140625
+     ],
+     [
+      1010.2000122070312,
+      652.2999877929688
+     ],
+     [
+      999.0,
+      810.7000122070312
+     ],
+     [
+      46.599998474121094,
+      805.0999755859375
+     ]
+    ]
+   },
+   {
+    "id": 17,
+    "file": "현실적인 한국어 검사 보고서-2.png",
+    "row": "그림자",
+    "lighting": "그림자",
+    "angle": "약한 원근",
+    "background": "보통",
+    "doc_type": "검사 보고서",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": false,
+    "visible_ok": true,
+    "max_err_px": 103.6,
+    "max_err_pct": 5.73,
+    "iou_visible": 0.927,
+    "mark": "v",
+    "ms": 19.0,
+    "quad": [
+     [
+      126.69999694824219,
+      103.19999694824219
+     ],
+     [
+      934.0,
+      106.80000305175781
+     ],
+     [
+      1073.300048828125,
+      1348.5
+     ],
+     [
+      123.0999984741211,
+      1428.0999755859375
+     ]
+    ]
+   },
+   {
+    "id": 18,
+    "file": "홍길동 교육 이수 확인서-5.png",
+    "row": "단순 배경 + 정면",
+    "lighting": "균일",
+    "angle": "정면",
+    "background": "단순",
+    "doc_type": "확인서",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": true,
+    "visible_ok": true,
+    "max_err_px": 2.1,
+    "max_err_pct": 0.11,
+    "iou_visible": 0.997,
+    "mark": "S",
+    "ms": 15.7,
+    "quad": [
+     [
+      65.19999694824219,
+      67.0999984741211
+     ],
+     [
+      985.9000244140625,
+      70.80000305175781
+     ],
+     [
+      987.7999877929688,
+      1414.5999755859375
+     ],
+     [
+      61.5,
+      1412.699951171875
+     ]
+    ]
+   },
+   {
+    "id": 19,
+    "file": "홍길동 문서 촬영 테스트 콜라주-2.png",
+    "row": "복잡한 배경",
+    "lighting": "섞임",
+    "angle": "섞임",
+    "background": "복잡",
+    "doc_type": "8장 콜라주",
+    "corners_in_frame": 4,
+    "found": true,
+    "strict": false,
+    "visible_ok": false,
+    "max_err_px": 104.7,
+    "max_err_pct": 5.67,
+    "iou_visible": 0.571,
+    "mark": "f",
+    "ms": 13.9,
+    "quad": [
+     [
+      387.79998779296875,
+      0.0
+     ],
+     [
+      762.2000122070312,
+      0.0
+     ],
+     [
+      764.2000122070312,
+      505.0
+     ],
+     [
+      385.8999938964844,
+      506.8999938964844
+     ]
+    ]
+   }
+  ]
+ },
+ "baseline": {
+  "params": {
+   "detect_max_side": 800,
+   "blur_ksize": 7,
+   "canny_low": 50,
+   "canny_high": 150,
+   "dilate_iter": 1,
+   "min_area_ratio": 0.1,
+   "approx_eps_ratio": 0.02,
+   "top_k": 10,
+   "use_hull": false,
+   "eps_max": null,
+   "thresh_block": 21,
+   "thresh_c": 10,
+   "auto_aspect": true
+  },
+  "strict": 5,
+  "visible": 5,
+  "found": 8,
+  "by_row": {
+   "단순 배경 + 정면": [
+    5,
+    4
+   ],
+   "그림자": [
+    5,
+    0
+   ],
+   "45도 이상 기울어짐": [
+    5,
+    0
+   ],
+   "복잡한 배경": [
+    5,
+    1
+   ]
+  }
+ }
+}

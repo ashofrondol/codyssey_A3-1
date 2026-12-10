@@ -1,0 +1,783 @@
+{
+ "description": "표준 테스트셋(cv19_test_images.zip) 20장의 정답 꼭짓점과 촬영 조건. 번호는 파일 이름 정렬 순서.",
+ "corner_order": "좌상, 우상, 우하, 좌하 (원본 픽셀 좌표)",
+ "how": "확대 사진에서 눈으로 읽음. in_frame=false인 점은 화면 밖이라 보이는 변을 연장해 대략 추정(수십 픽셀 오차 가능).",
+ "images": [
+  {
+   "id": 0,
+   "file": "광택 테이블 위 한국어 거래명세서.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     330,
+     -40
+    ],
+    [
+     1389,
+     314
+    ],
+    [
+     1300,
+     1200
+    ],
+    [
+     -250,
+     1000
+    ]
+   ],
+   "in_frame": [
+    false,
+    true,
+    false,
+    false
+   ],
+   "doc_type": "거래명세서",
+   "row": "그림자",
+   "lighting": "그림자",
+   "angle": "약한 원근",
+   "background": "보통",
+   "tags": [
+    "out_of_frame",
+    "glare"
+   ],
+   "note": "검은 유광 테이블. 휴대폰 그림자가 아래쪽을 덮고 조명 반사가 2곳. 문서 왼쪽·위·아래가 화면 밖"
+  },
+  {
+   "id": 1,
+   "file": "교육 과정 참가 신청서와 문구류가 놓인 책상-4.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     215,
+     215
+    ],
+    [
+     955,
+     373
+    ],
+    [
+     963,
+     1400
+    ],
+    [
+     64,
+     1359
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "신청서",
+   "row": "복잡한 배경",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "복잡",
+   "tags": [
+    "crumpled",
+    "clutter"
+   ],
+   "note": "필기구·포스트잇이 어지러운 책상. 종이가 심하게 구겨지고 오른쪽 위 모서리가 접힘"
+  },
+  {
+   "id": 2,
+   "file": "교육 프로그램 신청서가 놓인 책상-4.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     285,
+     138
+    ],
+    [
+     943,
+     11
+    ],
+    [
+     1310,
+     933
+    ],
+    [
+     420,
+     1104
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "doc_type": "신청서",
+   "row": "45도 이상 기울어짐",
+   "lighting": "균일",
+   "angle": "강한 원근",
+   "background": "보통",
+   "tags": [
+    "out_of_frame",
+    "crumpled"
+   ],
+   "note": "나무 책상, 노트북·펜·노트. 왼쪽 아래 모서리가 화면 밖"
+  },
+  {
+   "id": 3,
+   "file": "구겨진 코디세이 동료평가 운영 기준서-4.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     52,
+     95
+    ],
+    [
+     1010,
+     -10
+    ],
+    [
+     1100,
+     1400
+    ],
+    [
+     110,
+     1460
+    ]
+   ],
+   "in_frame": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "doc_type": "안내문",
+   "row": "복잡한 배경",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "복잡",
+   "tags": [
+    "crumpled",
+    "out_of_frame"
+   ],
+   "note": "꽃무늬 천. 구겨짐. 종이가 화면을 거의 채워 위·오른쪽·아래가 화면 밖"
+  },
+  {
+   "id": 4,
+   "file": "깔끔한 서비스 이용 신청서-1.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     66,
+     54
+    ],
+    [
+     1026,
+     48
+    ],
+    [
+     1025,
+     1394
+    ],
+    [
+     67,
+     1392
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "신청서",
+   "row": "단순 배경 + 정면",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "단순",
+   "tags": [],
+   "note": "회색 단색 배경, 위에서 똑바로"
+  },
+  {
+   "id": 5,
+   "file": "나무 책상 위 장보기 영수증-1.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     224,
+     159
+    ],
+    [
+     750,
+     154
+    ],
+    [
+     847,
+     1290
+    ],
+    [
+     225,
+     1318
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "영수증",
+   "row": "복잡한 배경",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "복잡",
+   "tags": [
+    "clutter"
+   ],
+   "note": "결이 진한 나무 책상, 키보드·포스트잇·펜·마우스"
+  },
+  {
+   "id": 6,
+   "file": "대리석 위 마켓365 영수증-6.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     405,
+     167
+    ],
+    [
+     846,
+     103
+    ],
+    [
+     1004,
+     907
+    ],
+    [
+     508,
+     1001
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "영수증",
+   "row": "그림자",
+   "lighting": "그림자",
+   "angle": "약한 원근",
+   "background": "보통",
+   "tags": [],
+   "note": "대리석 무늬 위, 나뭇잎 그림자와 밝은 햇빛 얼룩"
+  },
+  {
+   "id": 7,
+   "file": "마켓24 서울역점 구매 영수증-2.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     348,
+     142
+    ],
+    [
+     813,
+     44
+    ],
+    [
+     1171,
+     865
+    ],
+    [
+     560,
+     1064
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "영수증",
+   "row": "45도 이상 기울어짐",
+   "lighting": "균일",
+   "angle": "강한 원근",
+   "background": "단순",
+   "tags": [],
+   "note": "베이지 책상, 영수증이 비스듬히 놓이고 기울여 찍음"
+  },
+  {
+   "id": 8,
+   "file": "중앙병원 진료 신청서-5.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     135,
+     139
+    ],
+    [
+     1071,
+     6
+    ],
+    [
+     1415,
+     881
+    ],
+    [
+     348,
+     1201
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    false
+   ],
+   "doc_type": "신청서",
+   "row": "그림자",
+   "lighting": "그림자",
+   "angle": "강한 원근",
+   "background": "보통",
+   "tags": [
+    "out_of_frame"
+   ],
+   "note": "어두운 돌 배경, 대각선 그림자 띠. 왼쪽 아래 모서리가 화면 밖"
+  },
+  {
+   "id": 9,
+   "file": "책상 위 진단서와 파란 펜-5.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     -60,
+     115
+    ],
+    [
+     1239,
+     1
+    ],
+    [
+     1538,
+     984
+    ],
+    [
+     -40,
+     1095
+    ]
+   ],
+   "in_frame": [
+    false,
+    true,
+    false,
+    false
+   ],
+   "doc_type": "진단서",
+   "row": "복잡한 배경",
+   "lighting": "균일",
+   "angle": "약한 원근",
+   "background": "복잡",
+   "tags": [
+    "occlusion",
+    "out_of_frame"
+   ],
+   "note": "손으로 들고 찍음(손가락 가림), 키보드·컵·펜. 왼쪽·오른쪽 아래가 화면 밖"
+  },
+  {
+   "id": 10,
+   "file": "컴퓨터 비전 문서 스캐너 테스트 페이지-1.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     44,
+     35
+    ],
+    [
+     1404,
+     35
+    ],
+    [
+     1408,
+     1050
+    ],
+    [
+     44,
+     1047
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "테스트 페이지",
+   "row": "단순 배경 + 정면",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "단순",
+   "tags": [],
+   "note": "회색 단색 배경, 정면"
+  },
+  {
+   "id": 11,
+   "file": "코디마트 한국어 영수증 flat-lay-2.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     174,
+     13
+    ],
+    [
+     918,
+     12
+    ],
+    [
+     919,
+     1425
+    ],
+    [
+     171,
+     1427
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "영수증",
+   "row": "단순 배경 + 정면",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "단순",
+   "tags": [],
+   "note": "베이지 단색 책상, 정면. 위·아래 모서리가 화면 가장자리에 붙음"
+  },
+  {
+   "id": 12,
+   "file": "코디세이 동료평가 운영 안내문-3.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     185,
+     83
+    ],
+    [
+     1250,
+     -80
+    ],
+    [
+     1500,
+     950
+    ],
+    [
+     600,
+     1180
+    ]
+   ],
+   "in_frame": [
+    true,
+    false,
+    false,
+    false
+   ],
+   "doc_type": "안내문",
+   "row": "그림자",
+   "lighting": "그림자",
+   "angle": "강한 원근",
+   "background": "보통",
+   "tags": [
+    "out_of_frame"
+   ],
+   "note": "어두운 나무 책상, 문서 절반을 가르는 강한 그림자. 왼쪽 위 외 세 모서리가 화면 밖"
+  },
+  {
+   "id": 13,
+   "file": "코디세이 랩 홍길동 명함-3.png",
+   "width": 1672,
+   "height": 941,
+   "corners": [
+    [
+     208,
+     354
+    ],
+    [
+     646,
+     164
+    ],
+    [
+     1400,
+     421
+    ],
+    [
+     1151,
+     865
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "명함",
+   "row": "45도 이상 기울어짐",
+   "lighting": "균일",
+   "angle": "강한 원근",
+   "background": "보통",
+   "tags": [
+    "small_doc",
+    "glare"
+   ],
+   "note": "나무 책상, 명함을 낮은 각도에서 찍음"
+  },
+  {
+   "id": 14,
+   "file": "패턴 매트 위 배송 운송장-6.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     126,
+     113
+    ],
+    [
+     1086,
+     339
+    ],
+    [
+     1390,
+     857
+    ],
+    [
+     359,
+     989
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "운송장",
+   "row": "45도 이상 기울어짐",
+   "lighting": "반사",
+   "angle": "강한 원근",
+   "background": "복잡",
+   "tags": [
+    "glare",
+    "pattern_bg"
+   ],
+   "note": "나뭇잎 무늬 매트, 비닐 코팅 반사"
+  },
+  {
+   "id": 15,
+   "file": "프로그램 참가 신청서 문서-3.png",
+   "width": 1448,
+   "height": 1086,
+   "corners": [
+    [
+     131,
+     234
+    ],
+    [
+     930,
+     -40
+    ],
+    [
+     1425,
+     777
+    ],
+    [
+     640,
+     1150
+    ]
+   ],
+   "in_frame": [
+    true,
+    false,
+    true,
+    false
+   ],
+   "doc_type": "신청서",
+   "row": "45도 이상 기울어짐",
+   "lighting": "그림자",
+   "angle": "강한 원근",
+   "background": "보통",
+   "tags": [
+    "out_of_frame",
+    "shadow"
+   ],
+   "note": "나무 책상, 대각선 그림자. 오른쪽 위·왼쪽 아래가 화면 밖"
+  },
+  {
+   "id": 16,
+   "file": "한국어 교육과정 신청서 양식-1.png",
+   "width": 1055,
+   "height": 1491,
+   "corners": [
+    [
+     0,
+     0
+    ],
+    [
+     1054,
+     0
+    ],
+    [
+     1054,
+     1490
+    ],
+    [
+     0,
+     1490
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "신청서",
+   "row": "단순 배경 + 정면",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "단순",
+   "tags": [
+    "no_background"
+   ],
+   "note": "종이가 화면 전체를 채움(배경이 보이지 않음). 정답 = 사진 네 귀퉁이"
+  },
+  {
+   "id": 17,
+   "file": "현실적인 한국어 검사 보고서-2.png",
+   "width": 1086,
+   "height": 1448,
+   "corners": [
+    [
+     55,
+     178
+    ],
+    [
+     933,
+     109
+    ],
+    [
+     1058,
+     1342
+    ],
+    [
+     126,
+     1426
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "검사 보고서",
+   "row": "그림자",
+   "lighting": "그림자",
+   "angle": "약한 원근",
+   "background": "보통",
+   "tags": [
+    "clip"
+   ],
+   "note": "돌 바닥, 블라인드 같은 줄무늬 그림자, 집게"
+  },
+  {
+   "id": 18,
+   "file": "홍길동 교육 이수 확인서-5.png",
+   "width": 1055,
+   "height": 1491,
+   "corners": [
+    [
+     66,
+     69
+    ],
+    [
+     986,
+     72
+    ],
+    [
+     988,
+     1413
+    ],
+    [
+     63,
+     1413
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "확인서",
+   "row": "단순 배경 + 정면",
+   "lighting": "균일",
+   "angle": "정면",
+   "background": "단순",
+   "tags": [],
+   "note": "베이지 단색 책상, 정면"
+  },
+  {
+   "id": 19,
+   "file": "홍길동 문서 촬영 테스트 콜라주-2.png",
+   "width": 1536,
+   "height": 1024,
+   "corners": [
+    [
+     419,
+     100
+    ],
+    [
+     695,
+     52
+    ],
+    [
+     757,
+     436
+    ],
+    [
+     478,
+     478
+    ]
+   ],
+   "in_frame": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "doc_type": "8장 콜라주",
+   "row": "복잡한 배경",
+   "lighting": "섞임",
+   "angle": "섞임",
+   "background": "복잡",
+   "tags": [
+    "multi_doc"
+   ],
+   "note": "사진 8장을 이어 붙인 콜라주. 네 모서리가 모두 보이는 '교육 수료증'(위 둘째 칸)을 정답으로 삼음"
+  }
+ ]
+}
