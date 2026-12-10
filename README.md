@@ -255,7 +255,7 @@ scanner.py                         pipeline.scan(image, params)
 | 이진화 결과 | (H, W) 값이 0 또는 255. `(scan == 0).mean()`으로 검정 비율 |
 | PDF | OpenCV BGR을 `img[:, :, ::-1]`로 RGB로 바꿔 Pillow에 넘긴다 |
 
-**투시 변환**: `getPerspectiveTransform(src 4점, dst 4점)`이 3×3 행렬 M(호모그래피)을 계산하고, `warpPerspective`가 결과 사진의 각 픽셀 (u, v)마다 M의 역변환으로 원본 위치를 구해 그 색을 가져온다(보간). 행렬 곱 `[x' y' w']ᵀ = M [x y 1]ᵀ` 뒤에 w'로 나누는 것이 "먼 쪽이 작게 보이는" 원근을 되돌린다. #7에서 M의 마지막 행은 `[0, 0.0004, 1]`로, y가 클수록(사진 아래, 카메라에 가까운 쪽) w'가 커져 축소 비율이 달라진다. 결과의 반듯한 8×8 격자를 원본으로 되돌려 그리면 먼 쪽 칸이 좁아진다.
+**투시 변환**: `getPerspectiveTransform(src 4점, dst 4점)`이 3×3 행렬 M(호모그래피)을 계산하고, `warpPerspective`가 결과 사진의 각 픽셀 (u, v)마다 M의 역변환으로 원본 위치를 구해 그 색을 가져온다(보간). 행렬 곱 `[x' y' w']ᵀ = M [x y 1]ᵀ` 뒤에 w'로 나누는 것이 "먼 쪽이 작게 보이는" 원근을 되돌린다. #7에서 M의 마지막 행은 `[0, 0.0004, 1]`로, y가 클수록(사진 아래, 카메라에 가까운 쪽) w'가 커져 축소 비율이 달라진다. 결과의 반듯한 8×8 격자를 원본으로 되돌려 그리면 먼 쪽 칸이 좁아진다. 점 하나를 직접 계산해 보는 숫자 예시는 [STUDY 6단계](STUDY.md#6단계-투시-변환--행렬-곱으로-사진-펴기)에 있다.
 
 ![꼭짓점 정렬과 투시 변환](figures/architecture_order_warp.png)
 
@@ -466,7 +466,17 @@ scanner.py                         pipeline.scan(image, params)
 
 ## 관련 논문
 
-원문 PDF를 내려받아 텍스트를 추출한 뒤 아래 인용문이 원문에 있는지 확인했다(띄어쓰기와 줄바꿈 하이픈만 정리). 원문을 구하지 못한 논문은 인용 없이 서지 정보만 적었다.
+원문 PDF를 내려받아 텍스트를 추출한 뒤 아래 인용문이 원문에 있는지 확인했다(띄어쓰기와 줄바꿈 하이픈만 정리). 원문을 구하지 못한 논문은 인용 없이 서지 정보와 요약만 적었다. 각 방법을 처음부터 숫자로 설명한 내용은 [STUDY.md](STUDY.md)에 있다.
+
+| 방법 | 코드 | 원전 | 원문 확인 |
+|---|---|---|---|
+| 가우시안 블러 + 기울기 + 두 임계값 | `cv2.GaussianBlur`, `cv2.Canny` | Canny 1986 | 확인 |
+| 경계 따라가기 | `cv2.findContours` | Suzuki & Abe 1985 | 못 함 |
+| 볼록 껍질 | `cv2.convexHull` (R8) | Sklansky 1982 | 못 함 |
+| 다각형 근사 | `cv2.approxPolyDP` (R6) | Douglas & Peucker 1973 | 못 함 |
+| 동차 좌표와 호모그래피 | `cv2.getPerspectiveTransform`, `cv2.warpPerspective` | Hartley & Zisserman 2004 | 1장만 확인 |
+| 종횡비 복원 (보너스 2) | `src/aspect.py` | Zhang & He 2007 | 확인 |
+| 전역 이진화 (비교용) | `cv2.threshold(..., THRESH_OTSU)` | Otsu 1979 | 확인 |
 
 **J. Canny, "A Computational Approach to Edge Detection," IEEE TPAMI, vol. PAMI-8, no. 6, pp. 679–698, 1986.** (확인한 사본: [CMU 강의 자료](https://www.andrew.cmu.edu/course/42-731/handouts/canny1986.pdf))
 
@@ -502,16 +512,46 @@ scanner.py                         pipeline.scan(image, params)
 
 → `src/aspect.py`가 쓰는 가정과 특이 경우. 식 (11), (12), (14), (16), (20), (21)과 코드를 대조했다.
 
-**원문을 확인하지 못한 논문** (인용 없음)
+**N. Otsu, "A Threshold Selection Method from Gray-Level Histograms," IEEE Trans. Systems, Man, and Cybernetics, vol. SMC-9, no. 1, pp. 62–66, 1979.** (확인한 사본: [체코공대(CTU) 강의 자료](https://cw.fel.cvut.cz/old/_media/courses/a6m33bio/otsu.pdf). 스캔본이라 텍스트 층의 띄어쓰기와 인식 오타 한 곳(p.66 "i.e.." → "i.e.,")을 정리했다)
 
-- S. Suzuki, K. Abe, "Topological structural analysis of digitized binary images by border following," Computer Vision, Graphics, and Image Processing, vol. 30, no. 1, pp. 32–46, 1985. — `cv2.findContours`의 알고리즘. 무료 원문을 찾지 못했다.
-- D. H. Douglas, T. K. Peucker, "Algorithms for the reduction of the number of points required to represent a digitized line or its caricature," The Canadian Cartographer, vol. 10, no. 2, pp. 112–122, 1973. — `cv2.approxPolyDP`의 알고리즘. 무료 원문을 찾지 못했다.
+> "An optimal threshold is selected by the discriminant criterion, namely, so as to maximize the separability of the resultant classes in gray levels." (p.62, 초록)
+
+→ 히스토그램만 보고 "두 무리가 가장 잘 갈리는" 문턱값 하나를 고른다. [이진화 비교](#적응형-이진화-vs-전역-이진화)의 "전역 Otsu"와 실험용 대체 규칙 R10(`src/fallbacks.py`, 최종 앱에는 넣지 않음)이 이 방법을 쓴다.
+
+> "In an ideal case, the histogram has a deep and sharp valley between two peaks representing objects and background" (p.62)
+
+> "not based on the differentiation (i.e., a local property such as valley), but on the integration (i.e., a global property) of the histogram." (p.66)
+
+→ Otsu는 "글씨 / 종이" 두 무리를 가정하고 사진 전체를 한 번에 본다. 그림자가 지면 "그늘진 종이"라는 세 번째 무리가 생겨 문턱값이 그늘진 종이와 밝은 종이 사이로 가 버린다. 그래서 #6에서 종이의 53.3%가 검게 칠해졌다. 앱이 주변 블록만 보는 적응형 이진화를 쓰는 이유다([STUDY 8단계](STUDY.md#8단계-적응형-이진화)).
+
+**R. Hartley, A. Zisserman, *Multiple View Geometry in Computer Vision*, 2nd ed., Cambridge University Press, 2004.** (확인한 부분: 저자가 공개한 [1장 Introduction](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook2/HZintroduction.pdf))
+
+> "Angles, distance, ratios of distances – none of these are preserved" (p.1, 1.1절)
+
+> "a property that is preserved is that of straightness." (p.1, 1.1절)
+
+→ 투시 변환은 각도·길이·비율을 바꾸지만 직선은 직선으로 남긴다. 그래서 종이의 곧은 네 변은 사진에서도 곧은 변이고, `approxPolyDP`로 꼭짓점 4개를 찾는 규칙(R6)이 성립한다. 반대로 사진 속 변 길이만으로는 원래 종횡비를 알 수 없다는 것이 [보너스 2](#보너스-과제)의 출발점이다.
+
+> "Given a coordinate triple (kx, ky, k), we can get the original coordinates back by dividing by k to get (x, y)." (p.2, 1.1절)
+
+> "If the space points are coplanar then there is a projective transformation between the world and image planes" (p.8, 그림 1.1 설명)
+
+→ 앞 문장이 `[x' y' w']ᵀ = M [x y 1]ᵀ` 뒤에 w'로 나누는 이유(동차 좌표)이고, 뒤 문장이 평면인 종이 한 장을 3×3 행렬 하나로 펼 수 있는 이유다. 구겨진 종이(#1)는 평면이 아니라서 행렬 하나로 반듯하게 펴지지 않는다. 점 대응으로 행렬을 구하는 방법(DLT, 4장)은 공개된 장이 아니라 원문을 확인하지 못했다. `getPerspectiveTransform`은 점이 정확히 4쌍이므로 미지수 8개짜리 연립방정식을 그대로 푼다([STUDY 6단계](STUDY.md#6단계-투시-변환--행렬-곱으로-사진-펴기)).
+
+**원문을 확인하지 못한 논문** (인용 없음, 요약만)
+
+- S. Suzuki, K. Abe, "Topological structural analysis of digitized binary images by border following," Computer Vision, Graphics, and Image Processing, vol. 30, no. 1, pp. 32–46, 1985. — `cv2.findContours`의 알고리즘(설치한 OpenCV의 함수 설명에 `Suzuki85`로 적혀 있다). 흑백 사진에서 흰 덩어리의 바깥 경계와 구멍 경계를 따라가 점 목록과 포함 관계(어느 경계가 어느 경계 안에 있는지)를 만든다. 이 프로젝트는 `RETR_LIST`로 포함 관계는 버리고 점 목록만 쓴다. 다시 찾았지만 무료 원문을 찾지 못했다.
+- D. H. Douglas, T. K. Peucker, "Algorithms for the reduction of the number of points required to represent a digitized line or its caricature," The Canadian Cartographer, vol. 10, no. 2, pp. 112–122, 1973. — `cv2.approxPolyDP`의 알고리즘. 양 끝을 잇는 선에서 가장 먼 점이 허용 오차보다 멀면 남기고 둘로 나눠 반복한다([STUDY 4단계](STUDY.md#4단계-윤곽선-면적-볼록-껍질-approxpolydp)). 다시 찾았지만 무료 원문을 찾지 못했다.
+- J. Sklansky, "Finding the convex hull of a simple polygon," Pattern Recognition Letters, vol. 1, no. 2, pp. 79–83, 1982. — R8의 `cv2.convexHull`이 쓰는 알고리즘(OpenCV 함수 설명에 `Sklansky82`). 무료 원문을 찾지 못했다.
+
+**원전을 넣지 않은 표준 방법**: Sobel 미분(Canny 안에서, 그리고 EDA의 테두리 기울기 측정에 씀)은 널리 알려진 출처가 1968년 발표라 인용할 학술지 원문이 없다. 적응형 이진화는 OpenCV의 "주변 가우시안 가중 평균 − C" 방식이다. Sauvola & Pietikäinen(2000)이나 Bradley & Roth(2007)처럼 이름 붙은 방법과 식이 달라 그 논문들은 넣지 않았다.
 
 ## 참고 자료
 
 - 과제 명세: [docs/A3-1.pdf](docs/A3-1.pdf)
 - 표준 테스트 이미지: [cv19_test_images.zip](https://download.codyssey.kr/cv19_test_images.zip)
 - OpenCV 문서: [Canny](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html), [Contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html), [Geometric Transformations](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html), [Image Thresholding](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html), [getGaussianKernel](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html)
+- 논문 사본: [Canny 1986](https://www.andrew.cmu.edu/course/42-731/handouts/canny1986.pdf), [Zhang & He 2007](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/Digital-Signal-Processing.pdf), [Otsu 1979](https://cw.fel.cvut.cz/old/_media/courses/a6m33bio/otsu.pdf), [Hartley & Zisserman 1장](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook2/HZintroduction.pdf)
 - [NumPy sliding_window_view](https://numpy.org/doc/stable/reference/generated/numpy.lib.stride_tricks.sliding_window_view.html)
 - [Pillow PDF 저장](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#pdf)
 - 데이터셋 후보 조사: [docs/dataset_survey.md](docs/dataset_survey.md)
