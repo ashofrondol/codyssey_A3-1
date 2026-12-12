@@ -10,7 +10,7 @@ uv run python scripts/build_annotations.py
 uv run python tests/test_core.py | tee logs/test_core.log
 
 for exp in exp_eda exp_evaluate exp_param_grid exp_param_fine exp_failures exp_rules \
-           exp_binarize exp_bonus_conv exp_bonus_aspect exp_bonus_pdf exp_architecture exp_app_demo; do
+           exp_binarize exp_bonus_conv exp_bonus_aspect exp_bonus_pdf exp_architecture exp_theory exp_app_demo; do
   echo "=== ${exp} ==="
   uv run python "experiments/${exp}.py" > /dev/null
   echo "    logs/${exp}.log"
