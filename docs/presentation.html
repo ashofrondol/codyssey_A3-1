@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A3-1 문서 스캐너 발표</title>
+<style>
+:root {
+  --bg: #f4f3ef;
+  --paper: #ffffff;
+  --ink: #1f1e1b;
+  --muted: #6b6a64;
+  --line: #e3e1da;
+  --blue: #2f6fbd;
+  --blue-soft: #e8f0fa;
+  --orange: #b0650f;
+  --orange-soft: #fbf0e3;
+  --green: #187a5a;
+  --green-soft: #e4f3ec;
+  --red: #c0392b;
+  --red-soft: #fbe9e7;
+  --code-bg: #f6f5f1;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.nowrap1 td:first-child, .nowrap1 th:first-child, .nowrap2 td:nth-child(2), .nowrap2 th:nth-child(2) { white-space: nowrap; }
+#stage { position: fixed; inset: 0; display: grid; place-items: center; }
+#deck { position: relative; width: 1280px; height: 720px; transform-origin: center center; }
+.slide {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.08);
+  padding: 54px 68px 60px;
+  display: none; flex-direction: column;
+  overflow: hidden;
+}
+.slide.active { display: flex; }
+.kicker { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: var(--blue); margin-bottom: 10px; }
+.kicker .tag { display: inline-block; background: var(--blue-soft); padding: 3px 10px; border-radius: 999px; margin-right: 8px; }
+h1 { font-size: 46px; line-height: 1.2; margin: 0 0 14px; letter-spacing: -0.02em; }
+h2 { font-size: 34px; line-height: 1.25; margin: 0 0 22px; letter-spacing: -0.015em; }
+h3 { font-size: 21px; margin: 0 0 10px; }
+p, li { font-size: 20px; line-height: 1.55; }
+p { margin: 0 0 12px; }
+ul { margin: 0; padding-left: 24px; }
+li { margin-bottom: 6px; }
+.muted { color: var(--muted); }
+.small, .small li, .small p { font-size: 17px; }
+.xs, .xs li, .xs p, .xs td, .xs th { font-size: 15px !important; }
+b, strong { font-weight: 700; }
+.hl { background: linear-gradient(transparent 60%, #ffe39a 60%); }
+.cols { display: grid; gap: 30px; flex: 1; min-height: 0; }
+.c2 { grid-template-columns: 1fr 1fr; }
+.c21 { grid-template-columns: 1.25fr 1fr; }
+.c12 { grid-template-columns: 1fr 1.3fr; }
+.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.box { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; background: #fff; }
+.box.blue { background: var(--blue-soft); border-color: #cfe0f4; }
+.box.orange { background: var(--orange-soft); border-color: #f1dcc2; }
+.box.green { background: var(--green-soft); border-color: #c8e7d8; }
+.box.red { background: var(--red-soft); border-color: #f3cfca; }
+.box h3 { margin-bottom: 8px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { font-size: 17px; padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.4; }
+th { font-weight: 700; color: var(--muted); font-size: 15px; border-bottom: 2px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.em td { background: #fff7e0; font-weight: 700; }
+.hat { position: relative; display: inline-block; line-height: 1; }
+.hat::before { content: "^"; position: absolute; left: 50%; transform: translateX(-50%); top: -0.12em; font-size: .7em; font-weight: 400; line-height: 1; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .86em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; }
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 15.5px; line-height: 1.5; background: #1f2430; color: #e6e6e6; padding: 16px 18px; border-radius: 10px; margin: 0; overflow: hidden; white-space: pre; }
+pre .c { color: #8a93a6; }
+pre .k { color: #ffcb6b; }
+figure { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+figure img { width: 100%; height: 100%; object-fit: contain; min-height: 0; border-radius: 8px; background: #fff; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.imgwrap { flex: 1; min-height: 0; display: flex; }
+.big { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.stat .label { font-size: 16px; color: var(--muted); }
+.pill { display: inline-block; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+.pill.o { background: var(--orange-soft); color: var(--orange); }
+.pill.g { background: var(--green-soft); color: var(--green); }
+.pill.r { background: var(--red-soft); color: var(--red); }
+.flow { display: flex; align-items: stretch; gap: 10px; }
+.flow .step { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+.flow .step .n { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.flow .arrow { align-self: center; color: var(--muted); font-size: 22px; }
+.q { border-left: 4px solid var(--blue); padding: 6px 0 6px 16px; margin-bottom: 18px; font-size: 18px; color: var(--muted); line-height: 1.5; }
+.footer { position: absolute; left: 68px; right: 68px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.title-slide { justify-content: center; background: linear-gradient(135deg, #ffffff 0%, #eef3fa 100%); }
+.title-slide h1 { font-size: 58px; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 14px; flex: 1; min-height: 0; }
+.grid6 figure { border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: #fff; }
+.grid6 figcaption { margin-top: 4px; font-weight: 700; color: var(--ink); }
+
+/* 발표자 노트 */
+#notes {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(1100px, 94vw); max-height: 36vh; overflow: auto;
+  background: rgba(31,30,27,.96); color: #f4f3ef; border-radius: 12px;
+  padding: 16px 22px; font-size: 17px; line-height: 1.6; display: none; z-index: 20;
+}
+#notes.show { display: block; }
+#notes h4 { margin: 0 0 6px; font-size: 14px; color: #ffcb6b; letter-spacing: .05em; }
+#notes ul { padding-left: 20px; }
+#notes li { font-size: 17px; margin-bottom: 4px; }
+.speaker { display: none; }
+
+/* 하단 컨트롤 */
+#hud { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 10; font-size: 14px; color: var(--muted); }
+#hud button { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 6px 12px; font-size: 14px; cursor: pointer; font-family: inherit; }
+#hud button:hover { background: var(--blue-soft); }
+#progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--blue); transition: width .2s; z-index: 10; }
+#help { position: fixed; left: 18px; bottom: 16px; font-size: 13px; color: var(--muted); z-index: 10; }
+
+/* 전체 보기 */
+body.overview { overflow: auto; }
+body.overview #stage { position: static; display: block; padding: 24px; }
+body.overview #deck { width: auto; height: auto; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+body.overview .slide { display: flex; position: relative; width: 1280px; height: 720px; transform: scale(.25); transform-origin: top left; margin-bottom: -540px; margin-right: -960px; cursor: pointer; }
+body.overview #notes, body.overview #help { display: none; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html, body { overflow: visible; background: #fff; }
+  #stage { position: static; display: block; }
+  #deck { transform: none !important; width: 1280px; height: auto; }
+  .slide { display: flex !important; position: relative; page-break-after: always; box-shadow: none; border-radius: 0; height: 720px; }
+  #hud, #progress, #help, #notes { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="stage"><div id="deck">
+
+<!-- 1. 표지 -->
+<section class="slide title-slide" data-title="표지">
+  <div class="kicker"><span class="tag">A3-1</span>AI/SW 심화 · 컴퓨터 비전</div>
+  <h1 style="font-size:50px">비스듬히 찍은 종이를<br>반듯한 흑백 스캔본으로</h1>
+  <p class="muted" style="font-size:21px">딥러닝 없이 OpenCV·NumPy와 사람이 정한 규칙만으로 만들고, 그 규칙이 어디서 무너지는지 숫자로 쟀습니다</p>
+  <div class="imgwrap" style="flex:none; height:200px; margin-top:6px"><figure style="width:100%; height:200px"><img style="height:200px" src="../figures/overview_before_after.png" alt="입력 사진, 찾은 테두리와 네 귀퉁이, 펴진 결과, 이진화 결과"></figure></div>
+  <div style="display:flex; gap:56px; margin-top:22px">
+    <div class="stat"><span class="big" style="font-size:52px">7 / 20</span><span class="label">테스트 사진 엄격 성공 (꼭짓점 오차 대각선 2% 이하)</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">14ms</span><span class="label">사진 1장 처리 시간 중앙값</span></div>
+    <div class="stat"><span class="big" style="font-size:52px">8장</span><span class="label">294개 설정 중 가장 좋은 설정도 8장</span></div>
+  </div>
+  <p class="muted small" style="margin-top:22px">github.com/ashofrondol/codyssey_A3-1 · 키보드 ← → 이동 · N 발표자 노트 · O 전체 보기</p>
+  <div class="speaker"><ul>
+    <li>휴대폰으로 비스듬히 찍은 종이 사진을 넣으면, 종이를 찾아 정면에서 본 것처럼 펴고, 그림자가 있어도 글씨만 남는 흑백 스캔본을 만드는 프로그램입니다.</li>
+    <li>위 그림은 기울여 찍은 영수증(#7)이 실제로 바뀌는 모습입니다: 입력 → 테두리와 네 귀퉁이 → 펴기 → 흑백.</li>
+    <li>학습된 모델은 없고, 사람이 정한 규칙만 씁니다. 그래서 "규칙이 어디서 깨지나"를 20장으로 쟀고, 결과는 7장 성공입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 2. 문제와 데이터 -->
+<section class="slide" data-title="문제와 데이터">
+  <div class="kicker">문제 정의</div>
+  <h2>테스트 사진 20장 = 조건 4가지 × 5장</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs nowrap1">
+        <tr><th>조건</th><th class="num">장수</th><th>예</th></tr>
+        <tr><td>단순 배경 + 정면 (쉬운 케이스)</td><td class="num">5</td><td>#4 신청서, #10 테스트 페이지</td></tr>
+        <tr><td>그림자 있음</td><td class="num">5</td><td>#6 대리석 위 영수증</td></tr>
+        <tr><td>45도 이상 기울어짐</td><td class="num">5</td><td>#7 영수증, #13 명함</td></tr>
+        <tr><td>복잡한 배경</td><td class="num">5</td><td>#1 구겨진 신청서, #19 콜라주</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px"><b>사진 번호 #0~#19</b>: <code>data/images/</code>의 파일 이름 순서대로 0번부터 셉니다.</p>
+      <p class="small muted">표준 테스트 사진(약 157만 화소 PNG)입니다. EXIF가 없고 이름·날짜가 가상이라 생성 이미지로 보입니다.</p>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px">
+      <div class="box blue">
+        <h3>성공 기준 (결과를 보기 전에 정함)</h3>
+        <p class="small" style="margin:0">손으로 찍은 정답 꼭짓점과 비교해 <b>네 꼭짓점 오차가 모두 사진 대각선의 2% 이하</b>면 성공.<br>1448×1086 사진이면 <b>36px</b>입니다.</p>
+      </div>
+      <div class="box">
+        <h3>보조 지표: 보이는 영역 IoU ≥ 0.9</h3>
+        <p class="small" style="margin:0">IoU = 겹친 넓이 ÷ 합친 넓이. 문서 모서리가 화면 밖으로 나간 사진(<b>7장</b>)은 네 꼭짓점을 찾는 것이 원리상 불가능해서 따로 셉니다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>명세의 결과 표에 맞춰 20장을 조건 4가지에 5장씩 나눴습니다. 사진마다 네 귀퉁이를 3배 확대해 손으로 찍어 정답을 만들었습니다.</li>
+    <li>"올바르게 찾았다"의 허용 오차는 명세에 없어서, 대각선의 2%(36px)로 결과를 보기 전에 정했습니다.</li>
+    <li>앞으로 나오는 #7, #6, #14 같은 번호가 이 사진 번호입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 3. 전체 파이프라인 -->
+<section class="slide" data-title="전체 흐름">
+  <div class="kicker">어떻게 동작하나</div>
+  <h2>사람이 스캔하는 순서 그대로, 큰 단계 4개</h2>
+  <div class="flow">
+    <div class="step"><div class="n" style="color:var(--blue)">A</div><b>테두리 찾기</b><div class="xs muted">축소 → 흑백 → 블러 → Canny → 팽창</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n" style="color:var(--blue)">B</div><b>네 귀퉁이 고르기</b><div class="xs muted">윤곽선 → 꼭짓점 근사 → 규칙 R4~R8 → 정렬</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n" style="color:var(--blue)">C</div><b>펴기</b><div class="xs muted">출력 크기 → 투시 변환</div></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="n" style="color:var(--blue)">D</div><b>깨끗하게</b><div class="xs muted">적응형 이진화</div></div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:330px; margin-top:16px"><figure style="width:100%; height:330px"><img style="height:330px" src="../figures/architecture_pipeline.png" alt="#7 영수증의 단계별 실제 중간 결과"></figure></div>
+  <div class="speaker"><ul>
+    <li>학습된 모델이 없는 고정된 파이프라인입니다. 앞 단계 결과가 다음 단계 재료가 됩니다. 조절 값은 config.py의 ScanParams 13개가 전부입니다.</li>
+    <li>그림은 #7 영수증의 실제 중간 결과입니다. 세부 단계 12개를 A~D 네 묶음으로 설명하겠습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 4. 규칙 R1~R8 -->
+<section class="slide" data-title="규칙 R1~R8">
+  <div class="kicker">먼저 알아 둘 것</div>
+  <h2>규칙 하나 = "사진이 이럴 것이다"라는 가정 하나</h2>
+  <table class="small nowrap1">
+    <tr><th>번호</th><th>규칙 (기본값)</th><th>가정</th><th>가정이 깨지는 사진</th></tr>
+    <tr><td>R1</td><td>가우시안 블러 7×7</td><td>테두리는 질감보다 크다</td><td>#17: 블러가 집게와 테두리를 한 덩어리로</td></tr>
+    <tr><td>R2</td><td>Canny 50/150</td><td>종이와 배경의 밝기 차가 크다</td><td>#6, #13: 대비가 약해 테두리가 끊김</td></tr>
+    <tr><td>R3</td><td>3×3 팽창 1번</td><td>테두리는 거의 이어져 있다</td><td>#9: 손가락과 펜이 테두리를 끊음</td></tr>
+    <tr><td>R4</td><td>면적 ≥ 사진의 10%</td><td>문서는 크게 찍힌다</td><td>#19: 정답 칸이 6.9%</td></tr>
+    <tr><td>R5</td><td>큰 순서 상위 10개</td><td>문서가 가장 큰 사각형이다</td><td>#16: 배경이 없어 가장 큰 사각형이 표</td></tr>
+    <tr><td>R6</td><td>꼭짓점 4개 (둘레 2%)</td><td>문서는 곧은 변 4개</td><td>#1: 구겨짐·접힘으로 꼭짓점 5개</td></tr>
+    <tr><td>R7</td><td>볼록 사각형</td><td>네 모서리가 모두 보인다</td><td>#0, #9, #12, #15: 모서리가 화면 밖</td></tr>
+    <tr><td>R8</td><td>볼록 껍질 (나중에 추가)</td><td>끊긴 테두리도 문서 모양을 감싼다</td><td>#17: 집게까지 감쌈</td></tr>
+  </table>
+  <div class="speaker"><ul>
+    <li>앞으로 규칙을 번호로 부르겠습니다. R1~R3은 A 단계(테두리), R4~R8은 B 단계(귀퉁이 고르기)입니다.</li>
+    <li>규칙마다 가정이 하나씩 있고, 실패는 늘 그 가정이 틀린 사진에서 나왔습니다. 오른쪽 열이 그 사진들입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 5. A 축소·흑백 -->
+<section class="slide" data-title="A. 축소와 흑백">
+  <div class="kicker"><span class="tag">A</span>테두리 찾기 ① ②</div>
+  <h2>작게 줄이고, 밝기 하나로 바꾼다</h2>
+  <div class="cols c2" style="flex:none">
+    <div class="box">
+      <h3>1. 축소: 긴 변 800px</h3>
+      <p class="small" style="margin:0">1,572,528픽셀 → 480,000픽셀 (<b>3.3배</b> 적음). 찾은 꼭짓점은 원본 좌표로 되돌려 <b>원본에서</b> 펴므로 화질은 그대로.<br>축소를 끄면 20장 중 성공 <b>7 → 5장</b>.</p>
+    </div>
+    <div class="box">
+      <h3>2. 흑백: 0.299R + 0.587G + 0.114B</h3>
+      <p class="small" style="margin:0">#7 테두리 옆 책상 (178, 165, 142) → <b>166</b>, 바로 옆 종이 (204, 208, 217) → <b>208</b>.<br>이 <b>42</b>만큼의 밝기 차가 다음 단계들이 찾는 재료입니다.</p>
+    </div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:240px; margin-top:16px"><figure style="width:100%; height:240px"><img style="height:240px" src="../figures/mech_gray.png" alt="흑백 변환: R, G, B 세 채널과 가중 평균"></figure></div>
+  <div class="speaker"><ul>
+    <li>테두리는 수백 픽셀 길이라 줄여도 남고, 종이 섬유 같은 작은 무늬는 평균되어 약해집니다. 블러 7×7 같은 커널이 사진 크기와 상관없이 비슷한 일을 하게 하는 효과도 있습니다.</li>
+    <li>흑백은 사람 눈이 초록에 가장 민감해서 초록 무게가 큽니다. 종이와 책상은 파랑에서 75 차이 나지만 파랑 무게가 0.114뿐이라 흑백에서는 42 차이입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 6. A 블러 -->
+<section class="slide" data-title="A. 가우시안 블러">
+  <div class="kicker"><span class="tag">A</span>테두리 찾기 ③ 가우시안 블러 7×7</div>
+  <h2>미분은 잡음을 키운다 → 먼저 살짝 흐리게</h2>
+  <div class="cols c12">
+    <div>
+      <div class="box orange" style="margin-bottom:12px">
+        <p class="small" style="margin:0">잡음 낀 종이 <code style="white-space:nowrap">100, 102, 99, 101</code> → 이웃끼리 빼면 <code style="white-space:nowrap">2, −3, 2</code><br>진짜 테두리 <code>100, 100, 200, 200</code> → <code>0, 100, 0</code></p>
+      </div>
+      <p class="small"><b>슬라이딩 윈도우</b>: 3×3 필터를 겹쳐 놓고 곱해서 더한 뒤 16으로 나눕니다.<br>첫 칸 2,482 ÷ 16 = <b>155</b>, 한 칸 오른쪽 2,256 ÷ 16 = <b>141</b>.<br>손 계산 36칸이 <code>cv2.filter2D</code>와 차이 0.</p>
+      <p class="small"><b>효과 (#7)</b>: 기울기 50을 넘는 픽셀 114,231 → <b>46,319</b>개. 종이·책상의 밝기 계단은 50.2 → 50.0으로 그대로.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/mech_blur_sliding.png" alt="가우시안 블러의 슬라이딩 윈도우 계산"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>평평한 종이 밝기는 1~2만 흔들리는데, 이웃끼리 빼면 최대 3까지 커집니다. 이런 작은 차이가 Canny 문턱을 넘으면 가짜 엣지가 됩니다.</li>
+    <li>블러는 작은 가중치 표를 한 칸씩 옮기며 곱하고 더하는 계산(컨볼루션)입니다. 모든 칸은 원본 값으로 계산하고, 가장자리는 거울처럼 접어 채웁니다.</li>
+    <li>작은 흔들림은 줄고(표준편차 8.1 → 1.8), 테두리 같은 큰 계단은 남습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 7. A 왜 SVD가 아닌가 -->
+<section class="slide" data-title="A. 왜 SVD가 아닌가">
+  <div class="kicker"><span class="tag">A</span>다른 선택지와 비교</div>
+  <h2>블러 대신 SVD? 7장 vs 0~3장, 약 600배 느림</h2>
+  <div class="cols c12">
+    <div>
+      <table class="xs">
+        <tr><th>평활 방법</th><th class="num">성공</th><th class="num">시간</th></tr>
+        <tr class="em"><td>가우시안 블러 7×7 (앱)</td><td class="num">7</td><td class="num">0.32ms</td></tr>
+        <tr><td>블러 없음</td><td class="num">8</td><td class="num">0.01ms</td></tr>
+        <tr><td>SVD 상위 5개</td><td class="num">0</td><td class="num">196ms</td></tr>
+        <tr><td>SVD 상위 20개</td><td class="num">2</td><td class="num">195ms</td></tr>
+        <tr><td>SVD 상위 50개</td><td class="num">3</td><td class="num">195ms</td></tr>
+        <tr><td>SVD 상위 100개</td><td class="num">3</td><td class="num">194ms</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:10px">시간은 축소 사진에서의 중앙값. 원본 크기에서는 SVD 657ms vs 블러 0.88ms.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/svd_vs_blur.png" alt="SVD 저랭크 근사와 가우시안 블러 비교"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>SVD는 사진을 "가로 줄 × 세로 줄" 무늬의 합으로 나눕니다. 축에 나란한 테두리는 1개로 표현되지만, 22도 기운 테두리는 에너지 99%에 9개가 필요합니다.</li>
+    <li>그래서 k가 작으면 비스듬한 테두리가 뭉개지고(0장), k가 크면 가로·세로 줄무늬가 새 엣지가 됩니다. 블러는 방향과 상관없이 가까운 픽셀끼리 섞습니다.</li>
+    <li>더 좋은 수학 도구로 바꿔도 뒤 단계의 가정이 같으면 결과가 나아지지 않는다는 예이기도 합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 8. A Canny ①② -->
+<section class="slide" data-title="A. Canny 기울기와 NMS">
+  <div class="kicker"><span class="tag">A</span>테두리 찾기 ④ Canny 50/150</div>
+  <h2>① 기울기 → ② 가장 센 곳만 남기기(NMS)</h2>
+  <div class="cols c2" style="flex:none">
+    <div class="box"><h3>① 기울기 (Sobel 3×3)</h3><p class="small" style="margin:0">가로·세로 밝기 변화를 잽니다. 블러 뒤의 테두리는 한 줄이 아니라 몇 픽셀 폭의 <b>띠</b>입니다.</p></div>
+    <div class="box green"><h3>② NMS</h3><p class="small" style="margin:0">기울기 <code>62, 148, 168, 116, 52</code>에서 방향의 이웃보다 큰 <b>168</b>만 남김. 28×28 확대에서 <b>131개 → 35개</b>.</p></div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:360px; margin-top:14px"><figure style="width:100%; height:360px"><img style="height:360px" src="../figures/mech_canny_grad_nms.png" alt="Canny 기울기 크기와 방향, NMS"></figure></div>
+  <div class="speaker"><ul>
+    <li>Canny는 1986년에 나온 엣지 찾기 방법입니다. 세 단계로, 먼저 기울기를 재고, 가장 센 곳만 남기고, 마지막에 두 문턱값으로 이어 붙입니다.</li>
+    <li>cv2.Canny는 중간 결과를 꺼내 주지 않아서 같은 규칙을 NumPy로 다시 짜서 그렸고, 20장 모두에서 최종 엣지가 cv2.Canny와 100% 같았습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 9. A Canny ③ -->
+<section class="slide" data-title="A. Canny 히스테리시스">
+  <div class="kicker"><span class="tag">A</span>테두리 찾기 ④ Canny ③ 히스테리시스</div>
+  <h2>150 넘는 곳에서 시작해, 50 넘는 곳까지 따라간다</h2>
+  <div class="cols c2" style="flex:none">
+    <div class="box green"><h3>#7 성공</h3><p class="small" style="margin:0">위·오른쪽 변은 기울기 100 안팎(약한 엣지)이지만, 강한 엣지가 많은 아래·왼쪽 변과 이어져 <b>97%·94%</b>가 살아남음.</p></div>
+    <div class="box red"><h3>#6 실패 (그림자 행)</h3><p class="small" style="margin:0">위 변은 최대 기울기 중앙값 <b>48 &lt; 50</b>이라 61%가 후보조차 아님. 오른쪽 변은 약한 엣지가 강한 엣지와 <b>끊겨</b> 전부 버려짐.</p></div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:345px; margin-top:14px"><figure style="width:100%; height:345px"><img style="height:345px" src="../figures/mech_canny_hysteresis.png" alt="히스테리시스: #7 성공과 #6 실패"></figure></div>
+  <div class="speaker"><ul>
+    <li>high 150 이상은 확실한 엣지(씨앗), 50~150 사이는 씨앗과 이어질 때만 엣지, 50 미만은 버립니다.</li>
+    <li>#6은 흰 영수증이 밝은 대리석 위에 있어 위 변의 밝기 차가 모자랍니다. 그래서 테두리가 닫히지 않습니다. Canny를 25/75로 낮추면 #6은 성공(1.7%)하지만, 그 값은 다른 사진을 깨뜨립니다(뒤의 딜레마).</li>
+  </ul></div>
+</section>
+
+<!-- 10. A 팽창 -->
+<section class="slide" data-title="A. 팽창">
+  <div class="kicker"><span class="tag">A</span>테두리 찾기 ⑤ 3×3 팽창 1번</div>
+  <h2>1~2픽셀 끊긴 곳을 굵게 칠해 잇는다</h2>
+  <div class="cols c3" style="flex:none">
+    <div class="box"><h3>원리</h3><p class="small" style="margin:0">주변 3×3에 엣지가 하나라도 있으면 나도 엣지.<br><code>1 1 0 1 1</code> → <code>1 1 1 1 1</code></p></div>
+    <div class="box blue"><h3>20장 성공</h3><p class="small" style="margin:0">0번 <b>6장</b> · 1번 <b>7장</b> · 3번 <b>6장</b><br>0번·3번 모두 #14를 잃음</p></div>
+    <div class="box"><h3>#14 끊긴 곳</h3><p class="small" style="margin:0">두 픽셀 거리 2.8px.<br>엣지 66 → 211픽셀, 조각 4 → 2개로 이어짐</p></div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:250px; margin-top:16px"><figure style="width:100%; height:250px"><img style="height:250px" src="../figures/mech_dilate.png" alt="3×3 팽창으로 끊긴 테두리 잇기 (#14)"></figure></div>
+  <div class="speaker"><ul>
+    <li>많이 팽창하면 큰 틈도 메우지만 펜, 손가락, 무늬도 테두리에 붙습니다. #9는 3번 팽창하면 펜까지 붙어 53.9% 어긋납니다.</li>
+    <li>1번은 "작은 틈만 메우고 다른 물체와는 떨어진" 가장 작은 값입니다. 실패 13장 중 3번으로 늘려 고친 사진은 0장이었습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 11. B 윤곽선 -->
+<section class="slide" data-title="B. 윤곽선 고르기">
+  <div class="kicker"><span class="tag">B</span>네 귀퉁이 고르기 ⑥ 윤곽선 찾기</div>
+  <h2>윤곽선 402개 중 면적 10%를 넘는 것은 1개</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1.7fr">
+    <div>
+      <p class="small"><b>윤곽선</b>: 흰 엣지 덩어리의 경계를 한 바퀴 돌며 적은 점 목록. 넓이와 둘레를 바로 잴 수 있습니다.</p>
+      <div class="box green" style="margin-bottom:12px"><h3>#7 (단순 배경)</h3><p class="small" style="margin:0">402개 중 1위(34.2%)만 10%를 넘고, 2위부터는 0.55% 이하.</p></div>
+      <div class="box orange"><h3>#14 (무늬 매트)</h3><p class="small" style="margin:0">1,795개. 10%를 넘는 2개 중 1위(87.1%)는 꼭짓점 7개라 탈락, 2위(43.9%)가 문서.</p></div>
+      <p class="xs muted" style="margin-top:10px">면적 11위 이하는 검사하지 않습니다 (R5).</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/mech_contours.png" alt="윤곽선 면적 순 막대그래프와 상위 10개"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>직선을 찾는 허프 변환 대신 닫힌 윤곽선을 쓴 이유: 윤곽선은 처음부터 닫힌 모양이라 넓이(R4), 꼭짓점 수(R6), 볼록(R7)을 바로 검사할 수 있습니다.</li>
+    <li>배경이 복잡하면 후보가 수천 개로 늘어나고, 규칙 순서로 걸러야 합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 12. B R8 볼록 껍질 -->
+<section class="slide" data-title="B. R8 볼록 껍질">
+  <div class="kicker"><span class="tag">B</span>네 귀퉁이 고르기 ⑧ 규칙 R8</div>
+  <h2>테두리가 한 군데만 끊겨도 넓이가 0.95% → 고무줄로 감싸기</h2>
+  <div class="imgwrap" style="flex:none; height:270px"><figure style="width:100%; height:270px"><img style="height:270px" src="../figures/architecture_contour_rules.png" alt="끊긴 테두리에서 볼록 껍질이 필요한 이유"></figure></div>
+  <div style="display:flex; gap:50px; margin-top:18px">
+    <div class="stat"><span class="big" style="font-size:44px">0.95% → 34.15%</span><span class="label">#7 테두리의 넓이 (윤곽선 → 볼록 껍질)</span></div>
+    <div class="stat"><span class="big" style="font-size:44px">5 → 7장</span><span class="label">R8을 넣자 #7, #14 성공</span></div>
+    <div class="stat"><span class="big" style="font-size:44px">0 → 0</span><span class="label">문서 없는 사진 6장 오탐</span></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>테두리가 한 군데 끊기면 윤곽선이 테두리 안팎을 오가는 가는 선이 되어 넓이가 거의 0입니다. 그래서 면적 10% 규칙(R4)에서 떨어졌습니다.</li>
+    <li>볼록 껍질은 점들을 고무줄로 감싼 모양입니다. 끊긴 테두리도 문서 모양을 감싸서 34.15%가 되고 통과합니다.</li>
+    <li>다만 #17에서는 같은 규칙이 집게까지 감싸 버립니다. 같은 규칙이 사진에 따라 반대로 작동합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 13. B 꼭짓점 근사 -->
+<section class="slide" data-title="B. 꼭짓점 근사">
+  <div class="kicker"><span class="tag">B</span>네 귀퉁이 고르기 ⑦ approxPolyDP</div>
+  <h2>점 29개를 꼭짓점 4개로: 허용 오차 = 둘레의 2%</h2>
+  <div class="cols c12">
+    <div>
+      <p class="small"><b>Douglas–Peucker</b>: 양 끝을 잇는 선에서 가장 먼 점이 허용 오차보다 멀면 남기고 둘로 나눠 반복합니다.</p>
+      <div class="box blue" style="margin-bottom:12px"><p class="small" style="margin:0">#7: 둘레 1,650.6px × 2% = <b>33.0px</b><br>1단계: 가장 먼 점 301.5px, 235.4px → 꼭짓점 4개<br>2단계: 2.9~11.7px로 모두 33.0px보다 가까움 → 끝</p></div>
+      <table class="xs">
+        <tr><th>허용 오차</th><th class="num">0.5%</th><th class="num">1%</th><th class="num">2%</th><th class="num">5%</th></tr>
+        <tr><td>꼭짓점 수</td><td class="num">5 (탈락)</td><td class="num">4</td><td class="num">4</td><td class="num">4</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:8px">구겨진 #1은 꼭짓점 5개로 탈락. 5%로 키우면(R9) 성공하던 #5가 깨집니다.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/mech_approx.png" alt="Douglas–Peucker 단계와 허용 오차 비교"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>허용 오차를 픽셀 고정값이 아니라 둘레의 비율로 정해서, 문서가 크게 찍히든 작게 찍히든 같은 정도의 휨을 허용합니다.</li>
+    <li>투시 변환은 직선을 직선으로 보내므로 종이의 곧은 네 변은 사진에서도 곧은 네 변입니다. 그래서 꼭짓점 4개를 찾는 것이 원리적으로 맞습니다. 종이가 구겨지면 이 전제가 깨집니다.</li>
+  </ul></div>
+</section>
+
+<!-- 14. B 꼭짓점 정렬 -->
+<section class="slide" data-title="B. 꼭짓점 정렬">
+  <div class="kicker"><span class="tag">B</span>네 귀퉁이 고르기 ⑨ 꼭짓점 정렬 (직접 구현)</div>
+  <h2>무게중심에서 각도 순으로: 좌상 → 우상 → 우하 → 좌하</h2>
+  <div class="cols c2" style="flex:none">
+    <div class="box"><p class="small" style="margin:0">각 점의 각도 <code>atan2(y − cy, x − cx)</code>로 줄 세우고, x+y가 가장 작은 점을 좌상으로. 정사각형을 0~355도까지 5도씩 돌려도 네 점이 늘 한 번씩 나옵니다.</p></div>
+    <div class="box red"><p class="small" style="margin:0">흔한 "x+y 최소 = 좌상, y−x 최소 = 우상" 방법은 마름모 (200,50), (330,190), (210,350), (60,215)에서 <b>(200,50)을 두 번</b> 고르고 한 점을 빠뜨립니다.</p></div>
+  </div>
+  <div class="imgwrap" style="flex:none; height:300px; margin-top:16px"><figure style="width:100%; height:300px"><img style="height:300px" src="../figures/architecture_order_warp.png" alt="꼭짓점 정렬과 투시 변환"></figure></div>
+  <div class="speaker"><ul>
+    <li>투시 변환은 원본 네 점과 목적지 네 점을 짝지어야 하므로, 짝이 틀리면 사진이 비틀리거나 뒤집힙니다.</li>
+    <li>한계: 문서의 "위쪽"은 모릅니다. 명함 #13은 세로로 펴져 글씨가 90도 눕고, --match-orientation 옵션으로 가로로 맞출 수 있습니다. 거꾸로(180도) 놓인 문서는 못 고칩니다.</li>
+  </ul></div>
+</section>
+
+<!-- 15. C 투시 변환 -->
+<section class="slide" data-title="C. 투시 변환">
+  <div class="kicker"><span class="tag">C</span>펴기 ⑩ getPerspectiveTransform + warpPerspective</div>
+  <h2>왜 아핀이 아니라 투시 변환인가</h2>
+  <div class="cols c2">
+    <div>
+      <div class="box blue" style="margin-bottom:12px">
+        <h3>투시 변환: 미지수 8개 → 점 4개</h3>
+        <p class="small" style="margin:0">3×3 행렬의 마지막 칸을 1로 두면 미지수 8개. 점 한 쌍이 식 2개를 주므로 <b>점 4쌍 = 식 8개</b>로 행렬이 하나로 정해집니다. 곱한 뒤 w′로 나누는데, w′가 위치마다 달라 가까운 쪽을 더 줄입니다.</p>
+      </div>
+      <div class="box">
+        <h3>아핀 변환: 미지수 6개 (점 3쌍)</h3>
+        <p class="small" style="margin:0">w′가 늘 1이라 <b>평행한 선은 평행한 채로</b>. 사다리꼴로 찍힌 종이를 직사각형으로 만들 수 없습니다.</p>
+      </div>
+    </div>
+    <div>
+      <p class="small"><b>정답 꼭짓점을 직사각형에 맞출 때 최대 오차</b></p>
+      <table class="small">
+        <tr><th>사진</th><th class="num">아핀 (최소제곱)</th><th class="num">투시</th></tr>
+        <tr><td>#4 정면</td><td class="num">2.1px</td><td class="num">0</td></tr>
+        <tr><td>#7 강한 원근</td><td class="num">59.3px</td><td class="num">0</td></tr>
+        <tr class="em"><td>#14 강한 원근</td><td class="num">167.0px</td><td class="num">0</td></tr>
+      </table>
+      <p class="small muted" style="margin-top:12px">성공 기준은 36px(1448×1086 사진의 대각선 2%)입니다.</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>비스듬히 찍으면 원래 평행한 위·아래 변이 길이가 다른 사다리꼴이 됩니다. #7은 위 변 475px, 아래 변 643px입니다.</li>
+    <li>아핀은 평행선을 유지하므로 정면 사진(#4)에서는 거의 맞지만, 원근이 강한 #14에서는 167px이나 어긋납니다. 투시 변환은 네 점을 정확히 보냅니다.</li>
+  </ul></div>
+</section>
+
+<!-- 16. C 역방향 대응 -->
+<section class="slide" data-title="C. 역방향 대응">
+  <div class="kicker"><span class="tag">C</span>펴기 ⑩ warpPerspective 안에서 일어나는 일</div>
+  <h2>결과 픽셀마다 "원본의 어디서 색을 가져올까"를 거꾸로</h2>
+  <div class="imgwrap" style="flex:none; height:340px"><figure style="width:100%; height:340px"><img style="height:340px" src="../figures/mech_warp_inverse.png" alt="투시 변환의 역사상과 쌍선형 보간"></figure></div>
+  <div class="cols c2" style="flex:none; margin-top:14px">
+    <p class="small" style="margin:0">결과의 같은 가로 간격 <b>393px</b>가 원본에서는 위 <b>297.4px</b>, 아래 <b>371.9px</b>. 아래쪽이 카메라에 가까워 크게 찍혔기 때문입니다.</p>
+    <p class="small" style="margin:0">원본 위치는 보통 칸 사이라 주변 4칸 255, 129, 99, 12를 거리에 따라 섞어 <b>131.7</b> (쌍선형 보간). 실제 결과는 <b>132</b>.</p>
+  </div>
+  <div class="speaker"><ul>
+    <li>결과(654×953)의 각 픽셀에서 행렬의 역행렬을 곱해 원본 위치를 구합니다. 원본에서 결과로 보내면 빈 칸이 생기기 때문에 거꾸로 계산합니다.</li>
+    <li>w가 위치마다 0.73~0.96으로 달라서 같은 간격이 원본에서는 다른 길이가 됩니다. 이것이 원근을 되돌리는 부분입니다.</li>
+    <li>출력 크기는 마주 보는 변 중 긴 쪽으로 정합니다(뒤의 보너스 2).</li>
+  </ul></div>
+</section>
+
+<!-- 17. D 적응형 이진화 원리 -->
+<section class="slide" data-title="D. 적응형 이진화">
+  <div class="kicker"><span class="tag">D</span>깨끗하게 ⑫ 적응형 이진화 (블록 21, C 10)</div>
+  <h2>문턱값을 하나가 아니라 픽셀마다 따로</h2>
+  <div class="cols c12">
+    <div>
+      <p class="small"><b>문턱값 = 주변 21×21의 가우시안 가중 평균 − 10</b></p>
+      <table class="xs">
+        <tr><th></th><th class="num">주변 평균</th><th class="num">문턱</th><th>결과</th></tr>
+        <tr><td>밝은 종이 위 글씨 30</td><td class="num">183</td><td class="num">173</td><td>검정</td></tr>
+        <tr><td>그늘진 종이 위 글씨 40</td><td class="num">94</td><td class="num">84</td><td>검정</td></tr>
+        <tr><td>그늘진 종이 100</td><td class="num">94</td><td class="num">84</td><td>흰색</td></tr>
+      </table>
+      <div class="box red" style="margin-top:14px"><p class="small" style="margin:0">#6 그림자를 가로지르는 한 줄<br>전역 Otsu(문턱 183): 검정 <b>45.1%</b><br>적응형: 검정 <b>6.1%</b></p></div>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/mech_adaptive.png" alt="적응형 이진화: 그림자를 가로지르는 한 줄"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>이진화는 모든 픽셀을 검정 또는 흰색으로 칠하는 것입니다. 전역 Otsu는 사진 전체에 문턱값 하나를 쓰기 때문에, 그늘진 종이(140 안팎)가 문턱 183보다 어두워 통째로 검게 됩니다.</li>
+    <li>적응형은 문턱값이 그림자를 따라 같이 내려가므로 "주변보다 어두운 것 = 글씨"로 가릅니다. C 10은 빈 종이의 작은 얼룩이 점이 되지 않게 둔 여유입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 18. D 비교 -->
+<section class="slide" data-title="D. 전역 vs 적응형">
+  <div class="kicker"><span class="tag">D</span>정답 꼭짓점으로 편 사진에서 비교</div>
+  <h2>그림자 사진의 검정 비율: Otsu 25~53% vs 적응형 6~8%</h2>
+  <div class="cols" style="grid-template-columns: 1.35fr 1fr">
+    <div>
+      <table class="xs">
+        <tr><th>사진</th><th>상황</th><th class="num">전역 Otsu</th><th class="num">적응형 21 (앱)</th><th class="num">적응형 101</th></tr>
+        <tr><td>#4</td><td>그림자 없음</td><td class="num">4.5%</td><td class="num">6.2%</td><td class="num">8.9%</td></tr>
+        <tr><td>#17</td><td>줄무늬 그림자</td><td class="num">24.8%</td><td class="num">5.8%</td><td class="num">8.6%</td></tr>
+        <tr class="em"><td>#6</td><td>나뭇잎 그림자</td><td class="num">53.3%</td><td class="num">7.8%</td><td class="num">9.7%</td></tr>
+        <tr><td>#12</td><td>절반을 가르는 그림자</td><td class="num">31.8%</td><td class="num">6.9%</td><td class="num">10.5%</td></tr>
+      </table>
+      <p class="small" style="margin-top:14px">정상 스캔본의 검정 비율은 <b>10% 안팎</b>입니다.</p>
+      <div class="box orange"><p class="small" style="margin:0">블록을 101로 키우면 블록 안에 그림자 경계가 들어와 검은 띠가 남습니다. "글자보다 크고 그림자보다 작은 블록"이 사진마다 달라, 검출과 같은 값 고르기 문제가 남습니다.</p></div>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/binarize_compare.png" alt="전역 Otsu와 적응형 이진화 비교"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>검출 성공 여부와 떼어 보려고 정답 꼭짓점으로 편 사진에서 이진화만 비교했습니다.</li>
+    <li>#6에서 Otsu는 종이의 절반 넘게 검게 칠합니다. 적응형은 7.8%로 정상 범위입니다. 그림자 없는 #4에서도 Otsu는 연한 표 선과 체크 상자를 지웁니다.</li>
+  </ul></div>
+</section>
+
+<!-- 19. 결과 -->
+<section class="slide" data-title="결과">
+  <div class="kicker">얼마나 잘 되나</div>
+  <h2>20장 중 7장 성공, 그림자 행은 0장</h2>
+  <div class="cols c12">
+    <div>
+      <table class="xs nowrap1">
+        <tr><th>조건</th><th class="num">성공</th><th class="num">성공률</th><th class="num">IoU≥0.9</th></tr>
+        <tr><td>단순 배경 + 정면</td><td class="num">4/5</td><td class="num">80%</td><td class="num">4/5</td></tr>
+        <tr class="em"><td>그림자 있음</td><td class="num">0/5</td><td class="num">0%</td><td class="num">2/5</td></tr>
+        <tr><td>45도 이상 기울어짐</td><td class="num">2/5</td><td class="num">40%</td><td class="num">3/5</td></tr>
+        <tr><td>복잡한 배경</td><td class="num">1/5</td><td class="num">20%</td><td class="num">1/5</td></tr>
+        <tr><td><b>전체</b></td><td class="num"><b>7/20</b></td><td class="num"><b>35%</b></td><td class="num">10/20</td></tr>
+      </table>
+      <div class="box blue" style="margin-top:14px"><p class="small" style="margin:0">네 모서리가 모두 보이는 13장만 보면 <b>7장(54%)</b>.<br>모서리가 화면 밖인 7장은 <b>모두</b> 실패.</p></div>
+      <p class="xs muted" style="margin-top:10px">설정: 명세 예시값 블러 7, Canny 50/150 + 규칙 R1~R8. 성공: #4, #5, #7, #10, #11, #14, #18</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/eval_overlay_grid.png" alt="20장 검출 결과"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>가장 큰 실패 요인은 그림자가 아니라 "모서리가 화면 밖"입니다. 그림자 행 5장 중 3장(#0, #8, #12)도 모서리가 화면 밖입니다.</li>
+    <li>처음 버전(R1~R7)은 5장이었고, 볼록 껍질 R8로 7장이 됐습니다. 처리 시간은 사진 1장 중앙값 14ms, 최대 25ms입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 20. 실패 원인 -->
+<section class="slide" data-title="실패 원인">
+  <div class="kicker">실패 분석</div>
+  <h2>실패 13장: 값이 아니라 가정이 깨졌다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>원인</th><th>사진</th><th>값으로 고쳐지나</th></tr>
+        <tr><td>모서리가 화면 밖</td><td>#0, #2, #3, #8, #9, #12, #15</td><td>#2만 (25/75)</td></tr>
+        <tr><td>종이와 배경의 대비가 약함</td><td>#6, #13</td><td>#6만 (25/75)</td></tr>
+        <tr><td>가림이 테두리에 붙음</td><td>#17 집게, #9 손가락</td><td>#17만 (블러 1)</td></tr>
+        <tr><td>배경 없음</td><td>#16</td><td>아니오</td></tr>
+        <tr><td>여러 문서 / 작은 문서</td><td>#19</td><td>아니오</td></tr>
+        <tr><td>구겨짐, 접힌 모서리</td><td>#1, #3</td><td>아니오</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">실패 13장마다 기본값에서 <b>한 가지만</b> 바꾼 시도 11가지를 돌렸습니다. 고쳐지는 3장(#2, #6, #17)도 <b>각자 다른 값</b>이 필요합니다.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/failure_cases.png" alt="실패 사례"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>#16은 종이가 화면을 꽉 채워 테두리 자체가 없습니다. 가장 큰 사각형은 문서 안의 표라서 그걸 잡았습니다(37.6%). 쉬운 행인데 실패한 유일한 사진입니다.</li>
+    <li>#13 명함은 파란 모서리와 어두운 책상의 밝기가 비슷해, 어떤 값으로도 오차가 4.4% 아래로 안 내려갔습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 21. 파라미터 딜레마 -->
+<section class="slide" data-title="파라미터 딜레마">
+  <div class="kicker">파라미터 딜레마</div>
+  <h2>모든 사진에 맞는 값이 있을까? → 없다</h2>
+  <div class="cols c12">
+    <div>
+      <p class="small">블러 7 × low 7 × high 8 중 <b>294개 설정</b>을 20장에 모두 돌렸습니다 (5,880번 실행).</p>
+      <table class="small">
+        <tr><th>기준</th><th class="num">성공</th></tr>
+        <tr><td>기본값 (블러 7, 50/150)</td><td class="num">7</td></tr>
+        <tr class="em"><td>가장 좋은 단일 설정</td><td class="num">8</td></tr>
+        <tr class="em"><td>사진마다 가장 좋은 값 (오라클)</td><td class="num">10</td></tr>
+        <tr><td>20장 모두 되는 설정</td><td class="num">없음</td></tr>
+        <tr><td>어떤 설정으로도 안 되는 사진</td><td class="num">10장</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:10px">안 되는 10장: 화면 밖 7장 중 6장(#0, #3, #8, #9, #12, #15), #1 구김, #13 명함, #16 배경 없음, #19 콜라주</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/param_success_matrix.png" alt="설정 294개 × 사진 20장 성공 지도"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>단일 최고(8장)와 오라클(10장)의 차이 2장은 "사진마다 다른 값이 필요하다"는 뜻입니다.</li>
+    <li>오라클도 10장에서 멈춥니다. 나머지 10장은 값이 아니라 가정의 문제입니다. 5,592개로 촘촘히 바꿔도 최고 8장, 오라클 10장으로 같았습니다.</li>
+    <li>기본값을 8장짜리 값으로 바꾸지 않은 이유: 같은 20장에서 고른 값이라 새 사진에서도 낫다는 근거가 없습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 22. A vs B -->
+<section class="slide" data-title="A의 최적값, B의 실패">
+  <div class="kicker">파라미터 딜레마</div>
+  <h2>#6은 약한 엣지를 살려야, #14는 끊어야 성공</h2>
+  <table class="small" style="flex:none">
+    <tr><th>설정</th><th>#6 대리석 위 영수증</th><th>#14 무늬 매트 위 운송장</th></tr>
+    <tr><td>#6의 최적값: 블러 3, Canny 0/75</td><td><b>성공</b> (엣지 32,003px)</td><td>틀린 사각형 (엣지 97,306px)</td></tr>
+    <tr><td>#14의 최적값: 블러 1, Canny 25/150</td><td>못 찾음 (엣지 22,508px)</td><td><b>성공</b> (엣지 96,327px)</td></tr>
+  </table>
+  <div class="cols c21" style="margin-top:14px">
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/param_dilemma_ab.png" alt="#6과 #14에서 서로의 최적값 결과"></figure></div>
+    <div class="box orange" style="align-self:start"><p class="small" style="margin:0">294개 격자에서 성공 설정이 <b>하나도 겹치지 않는</b> 사진 쌍: #6–#14, #2–#17, #6–#17.<br><br>5,592개 촘촘한 격자에는 둘 다 살리는 좁은 구간(블러 3, low 30, high 230~300)이 있지만, 그 값은 <b>#7을 잃습니다</b>.</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>#6은 대비가 약해 low를 낮춰야 테두리가 이어지고, #14는 무늬 매트가 강한 엣지를 많이 만들어 low를 낮추면 무늬가 테두리에 붙습니다.</li>
+    <li>정밀하게 맞추면 두 사진은 풀리지만 세 번째 사진과 다시 충돌합니다. Canny 논문도 이런 문턱값 정하기가 매우 어렵다고 적었습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 23. 규칙 추가 -->
+<section class="slide" data-title="규칙을 더하면">
+  <div class="kicker">규칙 기반의 한계</div>
+  <h2>규칙을 더하면 고치는 만큼 깨진다</h2>
+  <div class="cols c2">
+    <div>
+      <table class="xs">
+        <tr><th>규칙 묶음</th><th class="num">성공</th><th class="num">오탐 (문서 없는 6장)</th></tr>
+        <tr><td>R1~R7 (처음 버전)</td><td class="num">5</td><td class="num">0</td></tr>
+        <tr class="em"><td>R1~R8 (최종: + 볼록 껍질)</td><td class="num">7</td><td class="num">0</td></tr>
+        <tr><td>+ R9 근사 오차 5%까지</td><td class="num">6</td><td class="num">0</td></tr>
+        <tr><td>+ R10 밝기·채도로 종이 찾기</td><td class="num">7</td><td class="num">3</td></tr>
+        <tr><td>+ R12 못 찾으면 사진 전체</td><td class="num">7</td><td class="num">6</td></tr>
+        <tr><td>R10만 (엣지 대신)</td><td class="num">9</td><td class="num">3</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">R10은 9장으로 가장 많지만 <b>회색 단색, 밝기 기울기, 체크무늬 천</b>에서도 "문서를 찾았다"고 답합니다. 밝고 무채색인 것은 종이만이 아닙니다.</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/rules_tradeoff.png" alt="규칙을 더한 결과: 성공과 오탐"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>규칙은 "이 사진은 왜 실패했나"를 보고 하나씩 만들었습니다. 성공 수와 함께, 문서가 없는 사진 6장에서 거짓말을 하는지도 셌습니다.</li>
+    <li>순수하게 이득인 규칙은 R8 하나였습니다. R9는 #5를 깨뜨렸고, R12는 #16을 고치지도 못하면서 6장 모두에서 거짓말을 했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 24. R13 -->
+<section class="slide" data-title="R13 변 연장">
+  <div class="kicker">나중에 더한 실험 · 기본 꺼짐</div>
+  <h2>R13: 보이는 변을 늘려 화면 밖 꼭짓점 복원</h2>
+  <div class="imgwrap" style="flex:none; height:270px"><figure style="width:100%; height:270px"><img style="height:270px" src="../figures/r13_recovery.png" alt="R13 복원 예: 직선, 교점, 펴진 결과의 빈 부분"></figure></div>
+  <div class="cols c3" style="flex:none; margin-top:14px">
+    <div class="box blue"><h3>7/20 → 7/20</h3><p class="small" style="margin:0">고친 사진 0, 깨진 사진 0, 문서 없는 6장 오탐 <b>0</b></p></div>
+    <div class="box orange"><h3>#15만 바뀜</h3><p class="small" style="margin:0">사진 안 꼭짓점 2~3px로 맞지만 화면 밖 꼭짓점이 정답 추정과 135~201px 차이</p></div>
+    <div class="box"><h3>정답 쪽 문제?</h3><p class="small" style="margin:0">A4면 비율 0.707. R13은 0.719·0.669, 정답은 0.977·0.829. 그래도 판정은 그대로 둠</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>R1~R8이 사각형을 못 찾았을 때만 써서 기존 성공은 바뀌지 않습니다. 변이 정확히 4개이고 볼록·내각 40~140° 같은 검사를 모두 통과해야 합니다.</li>
+    <li>#15는 정답의 화면 밖 꼭짓점이 눈대중이라 틀렸을 가능성이 큽니다. 하지만 결과를 보고 정답을 고치면 기준을 결과에 맞추는 셈이라 그대로 뒀습니다.</li>
+    <li>펴진 결과에서 화면 밖이던 귀퉁이는 검정입니다. 찍히지 않은 내용은 꼭짓점을 맞혀도 복원되지 않습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 25. 엣지 계통도 -->
+<section class="slide" data-title="엣지 검출 계통도">
+  <div class="kicker">이 과제의 기술은 어디쯤인가</div>
+  <h2>이 과제는 1960~80년대 고전 방법 위에 서 있다</h2>
+  <div class="cols" style="grid-template-columns: 2.7fr 1fr">
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/edge_lineage.png" alt="엣지 검출 계통도"></figure></div>
+    <div>
+      <table class="xs">
+        <tr><th>앱이 쓰는 기술</th><th class="num">연도</th></tr>
+        <tr><td>Sobel</td><td class="num">1968</td></tr>
+        <tr><td>Douglas–Peucker</td><td class="num">1973</td></tr>
+        <tr><td>Sklansky 볼록 껍질</td><td class="num">1982</td></tr>
+        <tr><td>Suzuki &amp; Abe 윤곽선</td><td class="num">1985</td></tr>
+        <tr><td>Canny</td><td class="num">1986</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">그 뒤 흐름: 사람이 그린 경계로 학습(Pb 2004) → 딥러닝(HED 2015) → 트랜스포머(EDTER 2022)</p>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>빨간 테두리가 이 과제가 쓰는 기술입니다. 적응형 이진화도 생각 자체는 Niblack(1986)의 "주변만 보고 문턱값을 정한다"와 같습니다.</li>
+    <li>2004년부터 질문이 바뀝니다. "밝기 차가 큰 곳"이 아니라 "사람이 테두리라고 그린 곳"을 맞히도록 학습합니다.</li>
+  </ul></div>
+</section>
+
+<!-- 26. BSDS500 ODS -->
+<section class="slide" data-title="BSDS500 ODS">
+  <div class="kicker">숫자로 본 흐름</div>
+  <h2>BSDS500 ODS: Canny 0.60 → 사람 0.80 → 딥러닝 0.82</h2>
+  <div class="cols c12">
+    <div>
+      <p class="small"><b>ODS</b>: 자연 사진 시험용 200장 전체에 <b>같은 문턱값 하나</b>를 쓸 때의 가장 좋은 F 점수(0~1). 모든 사진에 Canny 50/150 하나를 쓰는 이 과제와 같은 조건입니다.</p>
+      <div class="box orange"><p class="small" style="margin:0">이 점수는 "사람이 그린 경계를 얼마나 따라 그리나"입니다. 문서 테두리를 찾는 이 과제의 7/20과 <b>같은 잣대가 아니라</b> 바로 비교할 수 없습니다.</p></div>
+    </div>
+    <table class="small" style="align-self:start">
+      <tr><th>방법</th><th class="num">연도</th><th>종류</th><th class="num">ODS</th></tr>
+      <tr class="em"><td>Canny (이 과제)</td><td class="num">1986</td><td>블러 + 미분</td><td class="num">0.60</td></tr>
+      <tr><td>gPb</td><td class="num">2011</td><td>사람 정답으로 학습</td><td class="num">0.71</td></tr>
+      <tr><td>Structured Edges</td><td class="num">2013</td><td>랜덤 포레스트</td><td class="num">0.74</td></tr>
+      <tr><td>HED</td><td class="num">2015</td><td>딥러닝</td><td class="num">.782</td></tr>
+      <tr><td>BDCN (BSDS만)</td><td class="num">2019</td><td>딥러닝</td><td class="num">.806</td></tr>
+      <tr><td>EDTER</td><td class="num">2022</td><td>트랜스포머</td><td class="num">0.824</td></tr>
+      <tr><td><b>사람</b></td><td class="num"></td><td>사람끼리 비교</td><td class="num">0.80</td></tr>
+    </table>
+  </div>
+  <div class="speaker"><ul>
+    <li>숫자는 각 모델의 자기 논문 값입니다. Canny와 사람은 다른 논문의 표에서 옮긴 값입니다. 같은 모델도 논문마다 학습 데이터와 반올림이 달라 값이 조금씩 다릅니다.</li>
+    <li>Canny에서 학습 방법까지 약 25년, 딥러닝이 사람 수준(약 0.80)에 닿기까지 다시 약 5년이 걸렸습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 27. 왜 학습 기반 -->
+<section class="slide" data-title="왜 학습 기반인가">
+  <div class="kicker">왜 학습 기반이 필요한가</div>
+  <h2>7장에서 멈춘 이유는 값이 아니라 "문서"의 정의</h2>
+  <table class="small">
+    <tr><th>이 프로젝트의 숫자</th><th>규칙이 가정한 것</th><th>학습 기반이 대신 배우는 것</th></tr>
+    <tr><td>294개 설정 최고 <b>8장</b>, 사진별 최적 <b>10장</b></td><td>값 하나가 모든 사진에 맞는다</td><td>사진을 보고 경계를 정하는 함수 자체</td></tr>
+    <tr><td>화면 밖 모서리 <b>7장</b> 엄격 성공 <b>0장</b> (R13을 더해도 0)</td><td>네 모서리가 사진 안에 있다</td><td>보이는 변에서 사진 밖 꼭짓점 추정, 또는 보이는 부분만 펴기</td></tr>
+    <tr><td>그림자 행 <b>0/5</b></td><td>밝기 차 = 종이 테두리</td><td>그림자 경계와 종이 경계를 따로</td></tr>
+    <tr><td>#4를 0.5배 어둡게: 기울기 <b>73 → 37</b>, 엣지 13,548 → 4,442</td><td>밝기 차가 문턱값보다 크다</td><td>색·질감·글자 배치를 함께</td></tr>
+    <tr><td>R10 오탐 <b>3/6</b>, R12 오탐 <b>6/6</b></td><td>밝고 무채색이면 종이다</td><td>"문서 없음"이라고 답하는 출력</td></tr>
+    <tr><td>구겨진 #1(꼭짓점 5개), #3(39.8%)</td><td>종이는 평면, 행렬 하나로 편다</td><td>픽셀마다 "어디서 가져올지"의 지도</td></tr>
+  </table>
+  <div class="speaker"><ul>
+    <li>문서를 "사진 안에서 밝기 차가 가장 큰 볼록 사각형, 그리고 평면"으로 정의한 것이 벽입니다. 연구 흐름도 이 정의를 하나씩 바꿔 왔습니다.</li>
+    <li>문제는 두 갈래입니다. (a) 문서가 어디 있나 — 우리의 A·B 단계, (b) 찾은 문서를 펴고 깨끗하게 — C·D 단계.</li>
+  </ul></div>
+</section>
+
+<!-- 28. 대표 모델 -->
+<section class="slide" data-title="대표 모델">
+  <div class="kicker">왜 학습 기반이 필요한가</div>
+  <h2>대표 모델: 이 프로젝트의 어떤 한계를 푸나</h2>
+  <table class="small nowrap1">
+    <tr><th>모델</th><th>연도·학회</th><th>핵심 아이디어</th><th>푸는 한계</th></tr>
+    <tr><td>OctHU-PageScan</td><td>arXiv 2020</td><td>가벼운 U-Net으로 문서 마스크 분할</td><td>그림자·저대비 경계, 값 고르기</td></tr>
+    <tr><td>LDRNet</td><td>ECML-PKDD 2022</td><td>가벼운 꼭짓점 회귀, 가려진 꼭짓점 예측</td><td>화면 밖 꼭짓점, 어두움, 오탐</td></tr>
+    <tr><td>DocUNet</td><td>CVPR 2018</td><td>첫 학습 기반 펴기, 2D 합성 10만 장</td><td>구겨짐 (#1, #3)</td></tr>
+    <tr><td>DewarpNet</td><td>ICCV 2019</td><td>3D 모양 먼저, Doc3D 10만 장</td><td>구겨짐, 그늘</td></tr>
+    <tr><td>DocTr</td><td>ACM MM 2021</td><td>트랜스포머 두 단계 (펴기 + 조명)</td><td>구겨짐, 그림자</td></tr>
+    <tr class="em"><td>DocTr++</td><td>IEEE TMM 2023</td><td>꼭짓점 없이 펴기</td><td>화면 밖 모서리 7장</td></tr>
+    <tr><td>UVDoc</td><td>SIGGRAPH Asia 2023</td><td>성긴 3D 격자 + 2D 펴기 격자, 8M 값</td><td>구겨짐 (가볍게)</td></tr>
+    <tr><td>BEDSR-Net</td><td>CVPR 2020</td><td>바탕색 추정 + 주의 지도로 그림자 제거</td><td>그림자 행 0/5, 이진화 블록</td></tr>
+    <tr><td>DocRes</td><td>CVPR 2024</td><td>펴기·그림자·이진화 등을 한 모델로</td><td>C·D 단계 전체</td></tr>
+  </table>
+  <div class="speaker"><ul>
+    <li>위 두 줄은 "문서가 어디 있나", 나머지는 "펴고 깨끗하게"입니다. 펴기는 행렬 하나 → 픽셀마다의 지도 → 3D 모양 → 경계 없는 문서 순으로 발전했습니다.</li>
+    <li>이 저장소에서 이 모델들을 돌려 보지는 않았습니다. 논문 숫자는 각자의 벤치마크라 7/20과 바로 비교할 수 없습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 29. 정직한 한계 -->
+<section class="slide" data-title="학습의 한계">
+  <div class="kicker">정직한 한계</div>
+  <h2>학습도 공짜가 아니다</h2>
+  <div class="cols c3">
+    <div class="box"><h3>데이터가 곧 가정</h3><p class="small" style="margin:0">펴기 모델 대부분이 합성 데이터(Doc3D 약 10만 장)로 배웁니다. 콜라주 #19, 배경 없는 #16처럼 학습 데이터에 없는 경우는 모델도 틀릴 수 있습니다.</p></div>
+    <div class="box"><h3>없는 내용은 안 생긴다</h3><p class="small" style="margin:0">LDRNet은 화면 밖 꼭짓점 <b>좌표</b>를, DocTr++는 <b>보이는 부분</b>을 폅니다. 찍히지 않은 글자를 되살리지는 않습니다.</p></div>
+    <div class="box"><h3>계산량</h3><p class="small" style="margin:0">이 프로젝트: 조절 값 13개, 블러 0.88ms.<br>펴기 모델: 학습할 값 8M~86.9M, GPU에서 초당 0.11~11.29장 (DocTr++ 표).</p></div>
+    <div class="box"><h3>설명하기 어렵다</h3><p class="small" style="margin:0">여기서는 실패마다 "R7 때문", "R4의 10% 때문"이라고 짚었습니다. 가중치 수백만 개의 답은 그렇게 짚기 어렵습니다.</p></div>
+    <div class="box green"><h3>규칙이 늘 지는 건 아니다</h3><p class="small" style="margin:0">조건이 맞으면 규칙이 가볍고 정확합니다 (2021년 허프 방법 0.9866, 휴대폰 65ms). 학습은 <b>가정이 깨지는 사진</b>에 필요합니다.</p></div>
+    <div class="box orange"><h3>하지 않은 것</h3><p class="small" style="margin:0">명세가 OpenCV·NumPy 중심이라 위 모델은 구현하지도, 20장에 돌려 보지도 않았습니다. 다음 단계로 남깁니다.</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>규칙은 가정을 코드에 쓰고, 학습은 가정이 데이터에 들어갑니다. 다만 고치는 방법이 "규칙 한 줄 더"가 아니라 "그런 사진을 데이터에 더하기"라는 점이 다릅니다.</li>
+    <li>학습 모델로 같은 20장(특히 화면 밖 7장, 그림자 5장, 구겨진 #1·#3)을 다시 재 보는 것이 이 가설을 확인하는 다음 단계입니다.</li>
+  </ul></div>
+</section>
+
+<!-- 30. 보너스 1 -->
+<section class="slide" data-title="보너스 1 컨볼루션">
+  <div class="kicker"><span class="tag">보너스 1</span>NumPy로 가우시안 블러 직접 구현</div>
+  <h2>OpenCV와 1e-13까지 같고, 분리 가능 버전이 618배 빠름</h2>
+  <div class="cols c12" style="align-items:center">
+    <div>
+      <table class="xs">
+        <tr><th>구현 (7×7, sigma 1.4)</th><th class="num">128×128</th><th class="num">배</th></tr>
+        <tr><td>이중 for문 (순수 Python)</td><td class="num">286ms</td><td class="num">1</td></tr>
+        <tr><td>이중 for문 (창 하나를 NumPy로)</td><td class="num">75.6ms</td><td class="num">4</td></tr>
+        <tr><td>벡터화 (커널 칸 49번 반복)</td><td class="num">1.21ms</td><td class="num">235</td></tr>
+        <tr class="em"><td>분리 가능 (가로 7 + 세로 7)</td><td class="num">0.46ms</td><td class="num">618</td></tr>
+        <tr><td>sliding_window_view + einsum</td><td class="num">1.54ms</td><td class="num">186</td></tr>
+        <tr><td>cv2.GaussianBlur (참고)</td><td class="num">0.12ms</td><td class="num">2,305</td></tr>
+      </table>
+      <p class="xs muted" style="margin-top:10px">float 결과의 OpenCV와 최대 차 1.4e-13~2.6e-13. uint8로 반올림하면 96.5~97.8% 픽셀이 같음 (OpenCV의 고정소수점 계산 때문에 최대 1 차이).</p>
+    </div>
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/bonus_conv_speed.png" alt="컨볼루션 구현별 속도"></figure></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>가장 느린 이중 for문은 픽셀마다 49번 곱합니다. 벡터화는 "커널 칸마다 사진 전체를 한 칸씩 민 배열 × 가중치"로 바꿔 반복을 49번으로 줄였습니다.</li>
+    <li>가우시안은 가로 한 번 + 세로 한 번으로 나눌 수 있어 49번이 14번이 됩니다. 원본 크기에서는 OpenCV(C++)가 분리 가능 버전보다 약 150배 빠릅니다.</li>
+  </ul></div>
+</section>
+
+<!-- 31. 보너스 2·3 -->
+<section class="slide" data-title="보너스 2·3">
+  <div class="kicker"><span class="tag">보너스 2·3</span>종횡비 자동 보정 · PDF 내보내기</div>
+  <h2>찌그러지지 않게 펴고, 여러 장을 PDF 한 파일로</h2>
+  <div class="cols" style="grid-template-columns: 1.5fr 1fr; flex:none; height:230px">
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/bonus_aspect.png" alt="종횡비 보정: 고정 A4 크기와 변 길이 방법 비교"></figure></div>
+    <div class="box"><h3>2. 종횡비: 변 길이로</h3><p class="small" style="margin:0">너비 = max(위 변, 아래 변). #7은 위 475px, 아래 643px → 너비 643.<br>고정 A4 크기는 #10 <b>50.0%</b>, #13 <b>27.3%</b> 비율이 틀림. 변 길이 방법은 #4·#10·#18에서 0.8~5.2%.</p></div>
+  </div>
+  <div class="cols" style="grid-template-columns: 1.5fr 1fr; flex:none; height:190px; margin-top:16px">
+    <div class="imgwrap"><figure style="width:100%"><img src="../figures/bonus_pdf_pages.png" alt="PDF로 묶은 성공 7장"></figure></div>
+    <div class="box"><h3>3. PDF (Pillow)</h3><p class="small" style="margin:0">엄격 성공 7장을 <b>7쪽</b> PDF로 묶고, 쪽 수와 쪽 크기(픽셀 ÷ 300dpi)를 PDF 원문에서 다시 읽어 확인. 창에서 <code>p</code>, 또는 <code>--pdf</code>.</p></div>
+  </div>
+  <div class="speaker"><ul>
+    <li>비스듬히 찍으면 먼 변이 짧아 보여서, 가까운(긴) 변이 실제 크기에 더 가깝습니다. 카메라 초점 거리까지 풀어 정확한 비율을 구하는 Zhang &amp; He(2007) 방법도 구현했지만, 실제 사진에서는 꼭짓점 오차에 민감해 기본값은 변 길이 방법입니다.</li>
+    <li>한계: 가상 카메라로 A4를 크게 돌려 찍으면 변 길이 방법의 오차가 61.7%까지 커집니다.</li>
+  </ul></div>
+</section>
+
+<!-- 32. 앱과 에러 처리 -->
+<section class="slide" data-title="앱과 에러 처리">
+  <div class="kicker">앱 실행</div>
+  <h2>창 5개 + 트랙바 3개, 잘못된 입력은 메시지와 종료 코드로</h2>
+  <div class="cols c2">
+    <div style="display:flex; flex-direction:column; min-height:0">
+      <div class="imgwrap" style="flex:none; height:250px"><figure style="width:100%; height:250px"><img style="height:250px" src="../figures/app_windows.png" alt="앱 창 5개와 트랙바"></figure></div>
+      <p class="small" style="margin-top:12px">원본 → 전처리 → 엣지 → 윤곽선 → 결과. 트랙바(블러, Canny Low, Canny High)를 움직이면 처음부터 다시 계산합니다. 시험에서 값을 4번 바꾸자 엣지 픽셀이 13,481 → 34,314 → 173 → 13,481.</p>
+    </div>
+    <table class="small" style="align-self:start">
+      <tr><th>입력</th><th class="num">종료 코드</th></tr>
+      <tr><td>없는 경로, 경로를 묻는 질문에 빈 줄</td><td class="num">2</td></tr>
+      <tr><td>이미지가 아닌 파일, 빈 파일, 폴더, 10×10 사진</td><td class="num">3</td></tr>
+      <tr><td>문서가 아닌 사진 6장 (책상, 대리석, 체크무늬 천 등)</td><td class="num">4</td></tr>
+      <tr><td>정상 문서 (#4)</td><td class="num">0</td></tr>
+      <tr><td colspan="2" class="muted">13가지 모두 Traceback 없이 끝남. 한글 경로, 흑백·4채널·16비트 PNG도 3채널 uint8로 맞춰 읽음</td></tr>
+    </table>
+  </div>
+  <div class="speaker"><ul>
+    <li>경로를 명령줄 인자로 주거나, 생략하면 실행 후 물어봅니다. s로 저장, p로 PDF, q로 종료합니다. 창 없이 결과만 저장하는 --no-gui도 있습니다.</li>
+    <li>문서를 못 찾으면 4·5번 창에 "Document not found"를 띄우고 트랙바를 계속 움직일 수 있게 했습니다.</li>
+  </ul></div>
+</section>
+
+<!-- 33. 결론 -->
+<section class="slide" data-title="결론">
+  <div class="kicker">결론과 배운 점</div>
+  <h2>규칙은 7장까지, 그 다음은 "문서다움"을 배워야</h2>
+  <div class="cols c12">
+    <div>
+      <ul>
+        <li>명세 예시값과 규칙 R1~R8로 <b>7/20 (35%)</b>. 모서리가 다 보이면 54%, 그림자 행은 0%.</li>
+        <li>모든 사진에 맞는 값은 없다: 294개·5,592개 설정 모두 최고 <b>8장</b>, 사진별 최적 <b>10장</b>.</li>
+        <li><b>10장</b>은 어떤 값으로도 안 된다: 화면 밖, 구김, 배경 없음, 콜라주, 저대비.</li>
+        <li>규칙을 더하면 고친 만큼 깨지거나 거짓말을 한다. 순수한 이득은 볼록 껍질(R8) 하나.</li>
+      </ul>
+    </div>
+    <div class="box blue" style="align-self:start">
+      <h3>배운 점</h3>
+      <ul>
+        <li>실패는 값이 아니라 <b>가정</b>에서 나온다. 규칙마다 가정을 적어 두면 실패 원인을 짚을 수 있다.</li>
+        <li>성공 기준은 <b>결과를 보기 전에</b> 정하고, 같은 20장에서 고른 값으로 기본값을 바꾸지 않는다.</li>
+        <li>단계 안의 계산(155, 168, 131.7)을 손으로 따라가 보면 OpenCV가 블랙박스가 아니게 된다.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="speaker"><ul>
+    <li>정리하면, 사람이 "문서 = 밝기 차가 큰, 화면 안의 가장 큰 볼록 사각형"이라고 정의한 것이 7장에서 멈춘 이유입니다.</li>
+    <li>그래서 그림자·화면 밖·배경 없음 사진과 정답 꼭짓점으로 학습하는 방법이 필요하다는 것이 결론이고, 이 가설은 학습 모델로 같은 20장을 다시 재 보아야 확인됩니다.</li>
+    <li>감사합니다. 질문 받겠습니다.</li>
+  </ul></div>
+</section>
+
+
+</div></div>
+
+<div id="notes"><h4>발표자 노트</h4><div id="notes-body"></div></div>
+<div id="help">← → 이동 · N 노트 · O 전체 보기 · F 전체 화면</div>
+<div id="hud">
+  <button id="prev" aria-label="이전">←</button>
+  <span id="counter">1 / 1</span>
+  <button id="next" aria-label="다음">→</button>
+  <button id="notes-btn">노트</button>
+</div>
+
+<script>
+(function () {
+  const deck = document.getElementById('deck');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notes-body');
+  let i = 0;
+
+  slides.forEach((s, k) => {
+    const f = document.createElement('div');
+    f.className = 'footer';
+    f.innerHTML = '<span>A3-1 · ' + (s.dataset.title || '') + '</span><span>' + (k + 1) + ' / ' + slides.length + '</span>';
+    s.appendChild(f);
+  });
+
+  function fit() {
+    if (document.body.classList.contains('overview')) return;
+    const s = Math.min(window.innerWidth / 1320, window.innerHeight / 760);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    const sp = slides[i].querySelector('.speaker');
+    notesBody.innerHTML = sp ? sp.innerHTML : '<p>노트 없음</p>';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+
+  function toggleOverview() {
+    const on = document.body.classList.toggle('overview');
+    if (!on) { fit(); show(i); }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (document.body.classList.contains('overview')) {
+      if (k === 'o' || k === 'O' || k === 'Escape') toggleOverview();
+      return;
+    }
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+    else if (k === 'o' || k === 'O') toggleOverview();
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+
+  slides.forEach((s, k) => s.addEventListener('click', () => {
+    if (document.body.classList.contains('overview')) { i = k; toggleOverview(); }
+  }));
+  document.getElementById('prev').onclick = () => show(i - 1);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('notes-btn').onclick = () => notes.classList.toggle('show');
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const n = parseInt((location.hash || '').slice(1), 10);
+    if (!isNaN(n) && n - 1 !== i) show(n - 1);
+  });
+
+  const start = parseInt((location.hash || '').slice(1), 10);
+  fit();
+  show(isNaN(start) ? 0 : start - 1);
+})();
+</script>
+</body>
+</html>

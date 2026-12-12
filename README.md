@@ -2,7 +2,7 @@
 
 > 분야: AI/SW 심화 · 컴퓨터 비전 · 학습시간: 60시간 · 필수
 >
-> 과제 명세 원문: [docs/A3-1.pdf](docs/A3-1.pdf) · 분석 보고서: [report.md](report.md) · 공부 순서와 개념 정리: [STUDY.md](STUDY.md)
+> 과제 명세 원문: [docs/A3-1.pdf](docs/A3-1.pdf) · 분석 보고서: [report.md](report.md) · 공부 순서와 개념 정리: [STUDY.md](STUDY.md) · 발표 자료: [docs/presentation.html](docs/presentation.html) (브라우저로 열기, ← → 이동, N 발표자 노트)
 
 ## 목차
 
@@ -516,7 +516,7 @@ codyssey_A3-1/
 ├── annotations/         # 정답 꼭짓점 20장, 촬영 조건 (git 포함)
 ├── logs/  results/  figures/   # 실행 결과 (git 포함)
 ├── data/  outputs/      # 사진, 앱이 저장한 결과 (git 제외)
-├── report.md  STUDY.md  docs/A3-1.pdf  docs/dataset_survey.md
+├── report.md  STUDY.md  docs/A3-1.pdf  docs/dataset_survey.md  docs/presentation.html (발표 자료)
 └── pyproject.toml  requirements.txt  uv.lock
 ```
 
