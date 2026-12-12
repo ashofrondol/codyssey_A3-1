@@ -1,0 +1,49 @@
+ 1963.0  갈래1             Roberts
+ 1968.0  갈래1  [이 과제]  Sobel
+ 1970.5  갈래1             Prewitt
+ 1980.0  갈래1             Marr–Hildreth
+ 1986.0  갈래1  [이 과제]  Canny
+ 1992.5  갈래1             Deriche
+ 1996.0  갈래1             Perona–Malik
+ 2004.0  갈래1             Pb (Martin 외)
+ 2009.5  갈래1             gPb (Arbeláez 외)
+ 2012.0  갈래1             Structured Edges
+ 2015.5  갈래1             HED
+ 2017.5  갈래1             RCF
+ 2019.5  갈래1             BDCN
+ 2021.0  갈래1             DexiNed
+ 2022.0  갈래1             PiDiNet
+ 2023.0  갈래1             EDTER
+ 1963.0  갈래2             허프 변환
+ 1970.0  갈래2             Duda & Hart
+ 1976.5  갈래2  [이 과제]  Douglas–Peucker
+ 1982.0  갈래2  [이 과제]  Sklansky
+ 1987.5  갈래2  [이 과제]  Suzuki & Abe
+ 2010.0  갈래2             LSD (von Gioi 외)
+ 1976.5  갈래3             Otsu
+ 1988.0  갈래3             Niblack
+ 2000.0  갈래3             Sauvola & Pietikäinen
+ 2006.0  갈래3  [이 과제]  주변 가우시안 평균 − C
+
+계보 화살표
+  roberts -> sobel  실선  
+  roberts -> prewitt  실선  
+  sobel -> marr  실선  블러 + 미분
+  marr -> canny  실선  
+  canny -> deriche  실선  
+  marr -> perona  점선  
+  canny -> pb  점선  밝기만 보면 질감에서 틀림
+  pb -> gpb  실선  
+  gpb -> se  실선  
+  se -> hed  실선  
+  hed -> rcf  실선  
+  hed -> bdcn  실선  
+  hed -> dexined  실선  
+  rcf -> pidinet  실선  
+  bdcn -> edter  실선  
+  hough -> dudahart  실선  
+  dudahart -> lsd  점선  
+  otsu -> niblack  점선  전역 → 주변
+  niblack -> sauvola  실선  
+  niblack -> adaptive  점선  
+그림 저장: figures/edge_lineage.png

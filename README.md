@@ -22,7 +22,7 @@
 4. [실행 방법](#실행-방법) — 설치, 실행, 재현, 코드 구조
    - [설치 방법](#설치-방법) · [앱 실행](#앱-실행) · [재현 방법](#재현-방법) · [모듈 구조](#모듈-구조) · [파라미터 관리](#파라미터-관리) · [에러 처리](#에러-처리)
 5. [부록](#부록)
-   - [실제 프레임워크와 비교](#실제-프레임워크와-비교) · [요구 사항별 위치](#요구-사항별-위치) · [할 일](#할-일) · [보너스 과제](#보너스-과제) · [데이터셋](#데이터셋) · [명세에서 확인할 점](#명세에서-확인할-점) · [관련 논문](#관련-논문) · [왜 학습 기반이 필요한가](#왜-학습-기반이-필요한가-규칙의-한계에서-딥러닝-문서-복원까지) · [참고 자료](#참고-자료)
+   - [실제 프레임워크와 비교](#실제-프레임워크와-비교) · [요구 사항별 위치](#요구-사항별-위치) · [할 일](#할-일) · [보너스 과제](#보너스-과제) · [데이터셋](#데이터셋) · [명세에서 확인할 점](#명세에서-확인할-점) · [관련 논문](#관련-논문) · [엣지 검출 계통도](#엣지-검출-계통도-이-과제의-기술은-어디쯤인가) · [왜 학습 기반이 필요한가](#왜-학습-기반이-필요한가-규칙의-한계에서-딥러닝-문서-복원까지) · [참고 자료](#참고-자료)
 
 ## 한눈에 보기
 
@@ -482,6 +482,7 @@ bash scripts/run_all.sh
 | 블러 대신 SVD 저랭크 근사 비교 | `uv run python experiments/exp_svd_vs_blur.py` | [logs/exp_svd_vs_blur.log](logs/exp_svd_vs_blur.log), [figures/svd_vs_blur.png](figures/svd_vs_blur.png) |
 | 실험 규칙 R13 (변 연장으로 꼭짓점 복원) | `uv run python experiments/exp_r13.py` | [logs/exp_r13.log](logs/exp_r13.log), `results/r13_*.csv`, `figures/r13_*.png` |
 | 앱 동작 (에러, 저장, 트랙바, 웹캠) | `uv run python experiments/exp_app_demo.py` | [logs/exp_app_demo.log](logs/exp_app_demo.log), [results/app_errors.csv](results/app_errors.csv) |
+| 엣지 검출 계통도 (사진 없이 그림만) | `uv run python experiments/exp_edge_lineage.py` | [logs/exp_edge_lineage.log](logs/exp_edge_lineage.log), [figures/edge_lineage.png](figures/edge_lineage.png) |
 | 한눈에 보기 그림 (`run_all.sh`에는 없음, 따로 실행) | `uv run python experiments/exp_overview.py` | [figures/overview_before_after.png](figures/overview_before_after.png) |
 
 **결정성**: 학습이나 무작위 초기화가 없다. 무작위는 합성 잡음 사진(seed 0)과 테스트의 섞기(seed 0, 1)뿐이고 모두 고정했다. 성공 수, 오차, 엣지 픽셀 수는 실행마다 같았다. **처리 시간만 컴퓨터 부하에 따라 달라진다**(보너스 1 표의 ms 값은 실행마다 많게는 두 배 가까이 바뀌었다. 표는 현재 로그의 값이다).
@@ -508,7 +509,8 @@ codyssey_A3-1/
 │   ├── metrics.py       # 정답 비교 (꼭짓점 오차, 보이는 영역 IoU)
 │   └── plotting.py      # 그림 공통 설정 (AppleGothic, 저장)
 ├── experiments/         # exp_eda, exp_evaluate, exp_param_grid, exp_param_fine, exp_failures, exp_rules, exp_binarize,
-│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_mechanics, exp_blur_sliding, exp_svd_vs_blur, exp_r13, exp_app_demo, exp_overview, common.py
+│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_mechanics, exp_blur_sliding, exp_svd_vs_blur, exp_r13, exp_app_demo,
+│                        # exp_edge_lineage, exp_overview, common.py
 ├── scripts/             # download_data.py, build_annotations.py, run_all.sh
 ├── tests/              # test_core.py (정렬, 기하, 블러 일치, 에러 처리, 파이프라인, 지표, PDF), test_r13.py (R13)
 ├── annotations/         # 정답 꼭짓점 20장, 촬영 조건 (git 포함)
@@ -803,6 +805,107 @@ codyssey_A3-1/
 - J. Sklansky, "Finding the convex hull of a simple polygon," Pattern Recognition Letters, vol. 1, no. 2, pp. 79–83, 1982. — R8의 `cv2.convexHull`이 쓰는 알고리즘(OpenCV 함수 설명에 `Sklansky82`). 무료 원문을 찾지 못했다.
 
 **원전을 넣지 않은 표준 방법**: Sobel 미분(Canny 안에서, 그리고 EDA의 테두리 기울기 측정에 씀)은 널리 알려진 출처가 1968년 발표라 인용할 학술지 원문이 없다. 적응형 이진화는 OpenCV의 "주변 가우시안 가중 평균 − C" 방식이다. Sauvola & Pietikäinen(2000)이나 Bradley & Roth(2007)처럼 이름 붙은 방법과 식이 달라 그 논문들은 넣지 않았다.
+
+### 엣지 검출 계통도: 이 과제의 기술은 어디쯤인가
+
+> **이 절에서 알 수 있는 것**: 이 과제가 쓰는 기술(Sobel, Canny, findContours, approxPolyDP, convexHull, 적응형 이진화)이 60년 동안의 연구 흐름에서 어디에 있는지, 그 뒤에 무엇이 바뀌었는지, 그리고 이 과제의 실패가 그 뒤 연구가 풀려던 문제와 어떻게 이어지는지.
+
+![엣지 검출 계통도](figures/edge_lineage.png)
+
+*그림: 가로축은 발표 연도(2000년 이후는 방법이 많아 1년을 2배 너비로 그림). 글상자가 겹치지 않게 가로 위치를 몇 년씩 옮긴 것이 있으니, 정확한 연도는 상자 안 숫자를 본다. 빨간 테두리 + 굵은 글씨가 이 과제가 쓰는 기술이다. 실선 화살표는 앞 방법을 직접 고치거나 넓힌 관계, 점선은 문제의식이나 아이디어를 물려받은 관계다. 화살표는 대표적인 연결만 골랐고 모든 영향 관계를 그린 것은 아니다. 그림은 `uv run python experiments/exp_edge_lineage.py`로 다시 만든다.*
+
+**이 과제는 1980년대에 서 있다.** 앱이 쓰는 Canny(1986)와 Suzuki & Abe(1985)를 비롯해 Douglas–Peucker(1973), Sklansky(1982), Sobel(1968)이 모두 1960~80년대 방법이다. 적응형 이진화(주변 가우시안 평균 − C)만 OpenCV에 들어 있는 방식이고, 생각 자체는 Niblack(1986)의 "주변만 보고 문턱값을 정한다"와 같다. 각 방법의 원전과 원문 인용은 [관련 논문](#관련-논문)에 있으므로 여기서는 반복하지 않는다.
+
+#### 1. 갈래마다 무엇이 바뀌었나
+
+**(1) 엣지 찾기: 미분 → 블러 + 미분 → '좋은 엣지'의 수식 → 사람이 그린 정답으로 학습 → 딥러닝**
+
+1. **미분 연산자 (Roberts 1963, Sobel 1968, Prewitt 1970)**: 옆 픽셀과의 밝기 차를 2×2나 3×3 작은 필터로 잰다. 빠르지만 잡음 한 점도 밝기 차라서 엣지로 잡힌다. 이 과제는 Canny 안에서 Sobel로 기울기를 잰다.
+2. **블러 + 미분 (Marr–Hildreth 1980)**: 먼저 가우시안으로 흐리게 한 뒤 미분한다(가우시안의 2차 미분 = LoG, 그 값이 0을 지나는 곳 = 엣지). 블러의 크기(scale)를 바꾸면 굵은 변화와 가는 변화를 따로 볼 수 있다는 생각이 여기서 나왔다.
+3. **'좋은 엣지'를 수식으로 (Canny 1986)**: Canny는 좋은 엣지 검출기가 지켜야 할 조건을 세 가지로 적고, 그 조건을 가장 잘 만족하는 필터를 계산으로 구했다. 결과가 "가우시안 블러 + 기울기 + 가장 큰 곳만 남기기(NMS) + 두 문턱값(히스테리시스)"이고, 이 과제의 A 단계가 바로 이것이다. Deriche(1987)는 같은 기준으로 더 빠른 필터를 만들었다.
+4. **잡음 줄이기 (Perona–Malik 1990)**: 가우시안 블러는 잡음과 함께 진짜 테두리도 흐린다. 비등방 확산은 "밝기 차가 큰 곳에서는 덜 흐리게" 하여 테두리를 지키며 잡음만 줄이려 했다.
+5. **사람이 그린 정답으로 학습 (Pb 2004, gPb 2011, Structured Edges 2013)**: 여기서 질문이 바뀐다. "밝기 차가 큰 곳"이 아니라 "**사람이 테두리라고 그린 곳**"을 맞히려 한다. Martin 외는 사진마다 여러 사람이 경계를 그린 데이터(BSDS)를 만들고, 밝기·색·질감 차이를 함께 보는 분류기를 그 정답으로 학습했다(Pb). gPb는 사진 전체의 구조를 더했고, Structured Edges는 랜덤 포레스트로 같은 일을 훨씬 빠르게 했다.
+6. **딥러닝 (HED 2015 → RCF, BDCN, DexiNed, PiDiNet, EDTER)**: 사람이 특징(밝기·색·질감 차이)을 정해 주지 않고, 신경망이 사진 전체에서 특징을 스스로 배운다. HED가 그 출발점이고, 뒤 모델들은 여러 층의 정보를 더 잘 합치거나(RCF, BDCN), 가볍게 하거나(PiDiNet), 사진 전체를 한 번에 보는 트랜스포머를 쓴다(EDTER). PiDiNet은 Sobel 같은 "옆 픽셀과의 차" 계산을 신경망 필터 안에 다시 넣었다.
+
+**(2) 엣지를 모양으로**: 엣지는 흩어진 점이다. 점을 직선·다각형으로 묶는 방법은 엣지 찾기와 따로 발전했다. 허프 변환(1962 특허)은 점들이 "투표"해서 직선을 찾고, Duda & Hart(1972)가 직선을 (ρ, θ)로 나타내는 지금의 형태로 바꿨다. LSD(2010)는 투표 없이 기울기 방향이 비슷한 픽셀을 모아 선분을 찾는다. 이 과제는 직선 대신 **닫힌 경계**를 쓴다: Suzuki & Abe(1985)로 경계를 따라가고, Douglas–Peucker(1973)로 꼭짓점을 줄이고, Sklansky(1982)의 볼록 껍질로 끊긴 테두리를 메운다.
+
+**(3) 이진화**: Otsu(1979)는 사진 전체에 문턱값 **하나**를 쓴다. Niblack(1986)은 픽셀마다 **주변의 평균과 표준편차**로 문턱값을 정하고, Sauvola & Pietikäinen(2000)은 Niblack 식을 문서 사진에 맞게 고쳐, 글씨 없는 빈 종이에 잡음 점이 생기는 문제를 줄였다. 이 과제의 D 단계(주변 가우시안 가중 평균 − C)는 Niblack과 같은 "주변만 본다" 쪽이고, 그래서 그림자 진 #6에서 검정 비율이 전역 Otsu는 53.3%, 이 과제의 방식은 7.8%였다([적응형 이진화 vs 전역 이진화](#적응형-이진화-vs-전역-이진화)).
+
+#### 2. 원문에서 확인한 핵심 문장
+
+원문 PDF를 내려받아 텍스트를 뽑고 아래 문장이 그대로 있는지 확인했다(띄어쓰기와 줄바꿈 하이픈만 정리). 쪽 번호는 학술지 쪽이 인쇄된 경우 그 쪽, 아니면 PDF 쪽이다.
+
+**D. Marr, E. Hildreth, "Theory of edge detection," Proc. R. Soc. Lond. B, vol. 207, pp. 187–217, 1980** ([DOI](https://doi.org/10.1098/rspb.1980.0020). 확인한 사본: 저자가 올린 학술지 스캔본)
+
+> "Intensity changes in images arise from surface discontinuities or from reflectance or illumination boundaries" (p.187, 초록)
+
+→ 밝기 변화는 물체의 경계에서도, **조명의 경계**에서도 생긴다. 밝기 차만 보는 방법은 그림자 경계와 종이 경계를 원리상 구분할 수 없다는 뜻이다. 이 과제의 그림자 행 0/5가 이 문장 그대로다.
+
+**J. Canny, 1986** (서지와 사본은 [관련 논문](#관련-논문))
+
+> "1) Good detection. ... 2) Good localization. ... 3) Only one response to a single edge." (p.680)
+
+→ Canny의 세 기준을 쉬운 말로 하면 ① 진짜 엣지는 놓치지 말고 가짜는 잡지 말 것, ② 잡은 위치가 실제 테두리 한가운데일 것, ③ 엣지 하나에 선 하나만 그을 것. ③이 NMS(1픽셀 선으로 만들기)가 필요한 이유다. 블러와 위치 정확도 사이의 맞바꿈은 관련 논문 절의 Canny 인용에 있다.
+
+**D. R. Martin, C. C. Fowlkes, J. Malik, "Learning to Detect Natural Image Boundaries Using Local Brightness, Color, and Texture Cues," IEEE TPAMI, vol. 26, no. 5, 2004** (확인한 사본: [Berkeley 저자 사본](https://www2.eecs.berkeley.edu/Research/Projects/CS/vision/grouping/papers/mfm-pami-boundary.pdf))
+
+> "The Canny detector fires wildly inside textured regions where high-contrast edges are present, but no boundary exists." (PDF p.1)
+
+> "it is unable to detect the boundary between textured regions when there is only a subtle change in average image brightness." (PDF p.1)
+
+→ 학습 기반 엣지 연구가 시작된 이유가 이 두 문장이다. 앞 문장은 #14(매트 무늬가 테두리에 붙음), 뒤 문장은 #6·#13(밝기 차가 작은 테두리가 사라짐)과 같은 현상이다. 같은 논문은 사람끼리 서로 비교한 F 점수의 중앙값이 0.80이라고 적었다(PDF p.4, BSDS300).
+
+**S. Xie, Z. Tu, "Holistically-Nested Edge Detection," ICCV 2015** ([arXiv:1504.06375](https://arxiv.org/abs/1504.06375))
+
+> "while different subjects do have somewhat different preferences regarding where to place the edges and boundaries, there was nonetheless impressive consistency between subjects" (PDF p.1)
+
+→ 사람마다 테두리를 조금씩 다르게 그리지만 꽤 일치한다. 그래서 "사람끼리의 일치도(약 0.80)"가 아래 표에서 기계가 넘어야 할 기준선 역할을 한다.
+
+**Z. Su 외, "Pixel Difference Networks for Efficient Edge Detection," ICCV 2021** ([arXiv:2108.07009](https://arxiv.org/abs/2108.07009))
+
+> "the previous wisdom from the traditional edge detectors, such as Canny, Sobel, and LBP are rarely investigated in the rapid-developing deep learning era." (PDF p.1, 초록)
+
+→ 딥러닝 시대에도 Sobel의 "옆 픽셀과의 차"는 버려진 것이 아니라 신경망 안으로 들어갔다.
+
+#### 3. 숫자로 본 흐름: BSDS500 ODS 점수
+
+**ODS가 무엇인가**: BSDS500은 동물·사람·풍경 같은 자연 사진 500장(시험용 200장)에 여러 사람이 경계를 손으로 그려 둔 데이터다. 검출기가 그은 선이 사람의 선과 얼마나 겹치는지를 정밀도(그은 선 중 맞은 비율)와 재현율(사람 선 중 찾은 비율)로 재고, 둘을 합친 F 점수(0~1, 높을수록 좋음)를 낸다. **ODS**는 "시험 사진 전체에 같은 문턱값 하나를 쓸 때 나오는 가장 좋은 F 점수"다. 이 과제가 모든 사진에 Canny 50/150 하나를 쓰는 것과 같은 조건이다.
+
+**값을 고른 방법**: 아래 숫자는 모두 해당 논문의 표나 본문에서 직접 확인했다(괄호 안이 출처, 쪽은 PDF 쪽). **같은 모델도 논문마다 값이 다르다.** 학습 데이터(BSDS만 / PASCAL VOC 사진 추가), 여러 크기로 돌려 합쳤는지(multi-scale), 반올림 자릿수, 모델의 판(학회판·학술지판)이 달라서다. 그래서 "자기 논문 값"과 "다른 논문이 옮겨 적은 값"을 함께 적었다.
+
+| 방법 | 연도 | 종류 | BSDS500 ODS (자기 논문) | 다른 논문 표의 값 | 메모 |
+|---|---|---|---|---|---|
+| **Canny** (이 과제) | 1986 | 블러 + 미분 | (BSDS500 이전 논문) | 0.60 (Arbeláez 외 2011 표 1, p.12; Dollár & Zitnick 2013 표 1, p.6), .600 (HED 표 4, p.7; EDTER 표 3, p.7), 0.611 (RCF 그림 4 표, p.4; PiDiNet 표 5, p.7) | 사람의 약 3/4 수준 |
+| Pb (Martin 외) | 2004 | 사람 정답으로 학습 | (자기 논문은 BSDS300으로 평가) | 0.672 (RCF 그림 4 표, p.4; PiDiNet 표 5, p.7) | |
+| gPb (Arbeláez 외) | 2011 | 사람 정답으로 학습 | 0.71, 분할까지 한 gPb-owt-ucm 0.73 (표 1, p.12) | gPb-owt-ucm .726 (HED 표 4; EDTER 표 3) | BSDS500을 처음 낸 논문 |
+| Structured Edges (Dollár & Zitnick) | 2013 | 랜덤 포레스트 | SE-MS 0.74 (ICCV 2013 표 1, p.6) | SE-Var .746 (HED 표 4), SE .743 (RCF; PiDiNet 표 5), SE .746 (EDTER 표 3, 학술지판) | |
+| HED (Xie & Tu) | 2015 | 딥러닝 | .782 (표 4, p.7) | .788 (RCF, BDCN 표 3, PiDiNet 표 5, EDTER 표 3) | 왜 .788로 옮겨 적었는지는 확인 못 함 |
+| RCF (Liu 외) | 2017 | 딥러닝 | 0.806, 여러 크기 0.811 (학술지판 그림 4 표, p.4. VOC 추가 학습) | BSDS만 .798 (BDCN 표 3, p.6) | |
+| BDCN (He 외) | 2019 | 딥러닝 | BSDS만 .806, VOC 추가 .820, 여러 크기 .828 (표 3, p.6) | .820 (PiDiNet 표 5), .828 (EDTER 표 3) | |
+| DexiNed (Soria 외) | 2020 | 딥러닝 | .729 (표 2, p.6) | .729 (EDTER 표 3) | **BSDS로 학습하지 않음**(자체 데이터 BIPED로만 학습). 그래서 다른 행과 바로 비교하면 안 된다 |
+| PiDiNet (Su 외) | 2021 | 딥러닝 (가벼움) | .807 (표 5, p.7. VOC 추가), BSDS만 0.789 (본문 p.7) | .807 (EDTER 표 3) | |
+| EDTER (Pu 외) | 2022 | 트랜스포머 | 0.824, VOC 추가 0.832, 여러 크기 0.840, 둘 다 0.848 (표 3, p.7) | | |
+| **사람** (Human) | | 사람끼리 비교 | | 0.80 (Arbeláez 외 표 1; HED 표 4; Dollár & Zitnick 표 1), .803 (RCF 본문 p.3; BDCN 표 3; PiDiNet 표 5) | EDTER 표 3에는 사람 행이 없다 |
+
+**표에서 읽을 것**
+
+- Canny(0.60)에서 사람이 그린 정답으로 학습한 방법(0.67~0.74)까지 약 25년, 딥러닝으로 사람 수준(약 0.80)에 닿기까지 다시 약 5년이 걸렸다. BDCN은 BSDS 데이터만으로 학습해 .806을 내며 사람 점수(.803)를 넘었다고 적었다(BDCN p.2).
+- 그러나 **이 표는 자연 사진에서 "사람이 그린 경계"를 얼마나 따라 그리는지**이다. 문서 사진에서 종이 테두리를 찾는 이 과제의 성공률(20장 중 7장)과 같은 잣대가 아니므로 숫자를 바로 비교할 수 없다. DexiNed처럼 다른 데이터로 학습한 모델은 BSDS 점수가 낮게 나오는 것도 같은 이유다.
+
+#### 4. 이 과제의 실패와 학습 기반 엣지 연구의 연결
+
+이 과제가 깨진 곳은 모두 **"엣지 = 밝기 차가 문턱값보다 큰 곳"**이라는 1986년식 정의의 경계에 있다.
+
+| 이 과제에서 잰 것 | 고전 방법이 가정한 것 | 학습 기반 엣지 연구가 바꾼 것 |
+|---|---|---|
+| 그림자 #6: 위 변 근처 최대 기울기의 중앙값이 **48**로 low(**50**)보다 작아 61%가 후보조차 아니고, 오른쪽 변은 약한 엣지가 강한 엣지와 이어지지 않아 전부 버려져 테두리가 닫히지 않았다([Canny 단계 설명](#4-canny-50150-기울기--nms--히스테리시스)) | 테두리는 밝기 차가 크다. 문턱값 두 개(50/150)가 모든 사진에 맞는다 | 문턱값을 사람이 정하지 않고, 사람이 테두리라고 그린 곳을 맞히도록 학습한다(Pb 이후). 밝기 차가 작아도 색·질감·주변 모양이 경계를 말해 주면 잡는다 |
+| 그림자 경계도 밝기 차라서 종이 테두리와 구분이 안 됨(그림자 행 0/5) | 밝기 변화 = 물체 경계 | Marr–Hildreth도 밝기 변화에 조명 경계가 섞인다고 적었다. "물체 경계"와 "밝기 변화"를 구분하는 일이 학습 기반 연구의 출발점이다(Martin 외는 이를 boundary와 edge로 나눴다) |
+| 밝기 차가 작은 테두리: 명함 #13(파란 모서리와 어두운 책상), #4를 0.5배 어둡게 하면 기울기 73 → 37 | 종이와 배경의 밝기 차가 충분하다 | Martin 외가 Canny의 약점으로 짚은 "평균 밝기 차가 작은 경계"를 질감·색 특징과 학습으로 메우려 했다 |
+| low를 낮추면 #14처럼 매트 무늬가 테두리에 붙음 | 블러 한 번이면 무늬 잡음이 사라진다 | Martin 외가 지적한 "질감 안에서 마구 반응"하는 문제. 딥러닝은 여러 크기의 특징을 합쳐 무늬와 경계를 구분한다(HED 이후) |
+
+다만 BSDS로 학습한 엣지 검출기는 "자연 사진의 물체 경계"를 배운 것이라 **문서 테두리만** 골라 주지는 않는다(책상 모서리, 글자 줄도 경계다). 그래서 문서 스캐너 연구는 엣지 검출기를 그대로 바꿔 끼우기보다 "문서 영역" 자체를 학습하는 쪽으로 갔다. 그 흐름과 대표 모델은 바로 아래 [왜 학습 기반이 필요한가](#왜-학습-기반이-필요한가-규칙의-한계에서-딥러닝-문서-복원까지) 절에 있다.
+
+**원문을 확인하지 못한 것**: Roberts(1963), Sobel(1968), Prewitt(1970), Deriche(1987), Perona–Malik(1990), Hough(1962 특허), Duda & Hart(1972), LSD(2010), Niblack(1986), Sauvola & Pietikäinen(2000)은 이번에 원문을 읽지 않았다. 그림에는 널리 알려진 발표 연도와 핵심 아이디어만 적었고 인용하지 않았다. Suzuki & Abe, Douglas–Peucker, Sklansky는 [관련 논문](#관련-논문)에 적은 대로 무료 원문을 찾지 못했다.
 
 ### 왜 학습 기반이 필요한가: 규칙의 한계에서 딥러닝 문서 복원까지
 
