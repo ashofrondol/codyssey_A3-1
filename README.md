@@ -22,7 +22,7 @@
 4. [실행 방법](#실행-방법) — 설치, 실행, 재현, 코드 구조
    - [설치 방법](#설치-방법) · [앱 실행](#앱-실행) · [재현 방법](#재현-방법) · [모듈 구조](#모듈-구조) · [파라미터 관리](#파라미터-관리) · [에러 처리](#에러-처리)
 5. [부록](#부록)
-   - [실제 프레임워크와 비교](#실제-프레임워크와-비교) · [요구 사항별 위치](#요구-사항별-위치) · [할 일](#할-일) · [보너스 과제](#보너스-과제) · [데이터셋](#데이터셋) · [명세에서 확인할 점](#명세에서-확인할-점) · [관련 논문](#관련-논문) · [참고 자료](#참고-자료)
+   - [실제 프레임워크와 비교](#실제-프레임워크와-비교) · [요구 사항별 위치](#요구-사항별-위치) · [할 일](#할-일) · [보너스 과제](#보너스-과제) · [데이터셋](#데이터셋) · [명세에서 확인할 점](#명세에서-확인할-점) · [관련 논문](#관련-논문) · [왜 학습 기반이 필요한가](#왜-학습-기반이-필요한가-규칙의-한계에서-딥러닝-문서-복원까지) · [참고 자료](#참고-자료)
 
 ## 한눈에 보기
 
@@ -119,7 +119,7 @@ scanner.py                         pipeline.scan(image, params)
 
 **아래 세부 단계를 읽는 법**: 단계마다 다섯 가지로 정리했다 — 목적(무엇을 하나), 원리(숫자 먼저), 왜 이 방법인가(다른 선택지와 비교), 실제 효과(이 과제에서 보인 숫자), 깨지는 조건. 자세한 계산은 [STUDY.md](STUDY.md)의 해당 단계, 원 논문은 [관련 논문](#관련-논문)에 있다.
 
-숫자의 출처는 기존 로그와 표다. 이 절을 위해 새로 잰 숫자(축소 안 함, 블러·임계값별 #7 엣지 수, 팽창 0번, approxPolyDP 허용 오차별 꼭짓점 수, 아핀과의 비교)는 앱과 같은 코드를 돌리는 [`experiments/exp_theory.py`](experiments/exp_theory.py)로 계산했고 [logs/exp_theory.log](logs/exp_theory.log)에 남겼다. 아래 그림도 이 스크립트가 만든다. 같은 코드를 성공 사진 #7과 실패 사진 #6에 돌린 것이고, 맨 아래 줄은 #6에서 Canny만 25/75로 낮춘 것이다.
+숫자의 출처는 기존 로그와 표다. 이 절을 위해 새로 잰 숫자(축소 안 함, 블러·임계값별 #7 엣지 수, 팽창 0번, approxPolyDP 허용 오차별 꼭짓점 수, 아핀과의 비교)는 앱과 같은 코드를 돌리는 [`experiments/exp_theory.py`](experiments/exp_theory.py)로 계산했고 [logs/exp_theory.log](logs/exp_theory.log)에 남겼다. 아래 그림도 이 스크립트가 만든다. 같은 코드를 성공 사진 #7과 실패 사진 #6에 돌린 것이고, 맨 아래 줄은 #6에서 Canny만 25/75로 낮춘 것이다. 이 그림은 단계마다 "결과"를 보여 준다. 단계 **안에서** 계산이 어떻게 일어나는지는 아래 세부 단계마다 넣은 그림(`figures/mech_*.png`)으로 보여 준다. 같은 사진, 같은 `src/` 코드, 같은 기본값으로 [`experiments/exp_mechanics.py`](experiments/exp_mechanics.py)가 그렸고 숫자는 [logs/exp_mechanics.log](logs/exp_mechanics.log)에 있다.
 
 ![단계별 중간 결과: #7 성공, #6 실패, #6 Canny 25/75](figures/theory_stages.png)
 
@@ -143,6 +143,10 @@ scanner.py                         pipeline.scan(image, params)
 - **실제 효과**: 흑백 하나로 엣지·윤곽선·이진화를 모두 하며, 네 모서리가 보이는 13장 중 7장(54%)이 성공했다.
 - **깨지는 조건**: 색은 다르지만 밝기가 비슷한 경계. 명함 #13은 파란 모서리와 어두운 나무 책상의 밝기가 비슷해 그 모서리가 잘렸고, 294개 설정 어디서도 오차가 4.4% 아래로 안 내려갔다([report.md 사례 3](report.md#사례-3-13-명함-45도-행--어떤-값으로도-44-아래로-안-내려간다)).
 
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #7 테두리 옆 책상 픽셀은 R 178, G 165, B 142라서 0.299×178 + 0.587×165 + 0.114×142 = 166.3 → **166**, 바로 옆 종이 픽셀은 R 204, G 208, B 217 → **208**이 된다. 종이와 책상의 차이는 파랑 채널에서 75로 가장 크지만 파랑의 무게가 0.114뿐이라, 흑백에서는 42만큼 차이 난다. 이 42가 다음 단계들이 찾는 "밝기 차"다.
+
+![흑백: R·G·B 세 채널과 가중 평균](figures/mech_gray.png)
+
 #### 3. 가우시안 블러 7×7
 
 - **목적**: 다음 단계(Canny)가 밝기를 미분하기 전에 작은 잡음을 지운다. 블러는 사진을 살짝 흐리게 하는 것이다.
@@ -150,6 +154,28 @@ scanner.py                         pipeline.scan(image, params)
 - **왜 이 방법인가**: 같은 넓이를 똑같이 평균하는 상자(평균) 블러보다 가우시안은 가운데 무게가 커서 테두리 위치를 덜 흐린다. 가로 한 번 + 세로 한 번으로 나눠 계산할 수 있어 빠르다(보너스 1에서 618배). Canny 논문도 최적 검출기를 "가우시안으로 부드럽게 한 사진의 기울기 최대점"으로 근사했다([관련 논문](#관련-논문), Canny 1986 p.679). 7은 명세 예시값이다.
 - **실제 효과**: #7에서 Canny low(50)를 넘는 기울기 픽셀이 블러 없음 114,231개 → 블러 7에서 46,319개로 줄었고, Canny 엣지는 18,558 → 11,099픽셀이 됐다. 블러 15에서는 2,196픽셀만 남아 검출에 실패했다([logs/exp_theory.log](logs/exp_theory.log)). Canny 50/150에서 블러 크기별 20장 성공은 1: 8장, 3·5·7: 7장, 9: 6장, 11: 4장, 15: 1장이다([results/param_grid.csv](results/param_grid.csv)).
 - **깨지는 조건**: 블러가 테두리 근처의 다른 물체까지 섞을 때. #17은 블러 7에서 종이 테두리와 검은 집게가 한 덩어리가 되어 실패하고, 블러 1(블러 없음)에서만 성공한다(0.6%). 위 숫자처럼 이 20장에서는 블러 1이 1장 더 많지만, 같은 20장에서 고른 값이라 기본값을 바꾸지 않았다([파라미터 관리](#파라미터-관리)). 블러가 너무 크면 약한 테두리가 사라진다(블러 15에서 20장 중 1장).
+
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #7 테두리를 가로지르는 한 줄(y=300)에서 책상 부분의 흔들림(표준편차)은 8.1 → 1.8, 이웃끼리 차이의 최대는 21 → 2로 줄었지만, 종이와 책상의 밝기 차(계단 높이)는 50.2 → 50.0으로 거의 그대로다. 앱이 쓰는 7×7 가중치는 가운데 칸이 324/4096, 모서리 칸이 4/4096으로 81배 차이 나고, 가운데 3×3이 전체 무게의 51.7%를 차지한다. 참고로 `GaussianBlur(gray, (7, 7), 0)`은 sigma 공식 대신 OpenCV가 7칸 이하 커널에 쓰는 고정 표(1차원 [2, 7, 14, 18, 14, 7, 2] / 64)를 쓰며, sigma 1.4로 계산한 1차원 값과는 칸마다 0.007 이하로 다르다.
+
+![블러: 7×7 가중치, 블러 전후 숫자, 한 줄 밝기 프로필](figures/mech_blur.png)
+
+**왜 SVD(특이값 분해)로 부드럽게 하지 않았나** ([logs/exp_svd_vs_blur.log](logs/exp_svd_vs_blur.log), `experiments/exp_svd_vs_blur.py`): 사진 행렬을 A = UΣVᵀ로 나눠 특이값 상위 k개만 남기면 사진이 "덜 자세해"진다. 그래서 블러 자리에 이것을 넣고 나머지 단계는 그대로 20장을 돌려 봤다.
+
+| 평활 방법 | 엄격 성공 | 평활 시간(중앙값, 축소 사진) | Canny 엣지 수(중앙값) |
+|---|---|---|---|
+| 가우시안 블러 7×7 (현재) | **7** | 0.32ms | 15,631 |
+| 블러 없음 | 8 | 0.01ms | 40,999 |
+| SVD 상위 5개 | 0 | 196ms | 7,365 |
+| SVD 상위 20개 | 2 | 195ms | 37,811 |
+| SVD 상위 50개 | 3 | 195ms | 50,103 |
+| SVD 상위 100개 | 3 | 194ms | 46,162 |
+
+- **SVD는 "가로 줄 × 세로 줄" 무늬의 합만 남긴다.** 축에 나란한 세로 테두리는 특이값 1개로 표현되지만, 22도 기울어진 테두리는 랭크가 81이고 에너지 99%에 9개가 필요하다. 비스듬히 찍은 문서의 테두리는 거의 다 기울어 있으므로, k가 작으면 테두리가 뭉개지고(상위 5개: 0장), k가 크면 가로·세로 줄무늬가 새 엣지가 된다(상위 50개: 엣지가 블러 없음보다 많은 50,103개).
+- **가우시안 블러는 "가까운 픽셀끼리 가중 평균"이라 방향과 상관없다.** 작은 잡음은 줄이고 종이 테두리 같은 큰 밝기 계단은 남긴다(Canny 논문의 "가우시안으로 부드럽게 한 뒤 미분"과 같은 생각).
+- **느리다.** 축소 사진에서 약 600배(195ms vs 0.32ms), 원본 1086×1448에서 SVD 657ms vs 블러 0.88ms. 또 SVD는 픽셀 수를 줄이지 않지만, 1번의 축소는 계산량도 줄이고 이웃 평균 효과도 낸다.
+- SVD가 잘 맞는 곳은 따로 있다: 압축(A2-1), 사진 전체가 몇 개의 무늬로 설명될 때(예: 영상의 고정된 배경), 점이 많을 때 호모그래피를 구하는 DLT 방정식 풀기.
+
+![SVD 저랭크 근사 vs 가우시안 블러](figures/svd_vs_blur.png)
 
 #### 4. Canny 50/150: 기울기 → NMS → 히스테리시스
 
@@ -159,8 +185,18 @@ scanner.py                         pipeline.scan(image, params)
   2. **가장 센 곳만 남기기(비최대 억제, NMS)**: 기울기 방향으로 양옆보다 큰 픽셀만 남긴다. 위 줄에서는 150만 남고 80, 90은 지워져 선이 1픽셀 두께가 된다.
   3. **히스테리시스(이력 임계값)**: high(150) 이상은 확실한 엣지(씨앗), low(50)~high 사이는 씨앗과 이어져 있을 때만 엣지, low 미만은 버린다. 테두리 `160 120 80 40 90 200`이면 40 한 칸만 빠진다(표: [STUDY 3단계](STUDY.md#3단계-canny-엣지--왜-임계값이-두-개인가)).
 - **왜 이 방법인가**: Sobel 기울기에 임계값 하나만 걸면 테두리가 두꺼운 띠로 나오고(단계별 중간 결과 그림의 ④열), 높게 잡으면 끊기고 낮게 잡으면 무늬가 붙는다. Canny는 NMS로 선을 얇게 하고 두 임계값으로 "확실한 곳에서 시작해 약한 곳까지 따라가기" 때문에 닫힌 윤곽선이 잘 나온다. Canny 논문은 high:low를 2:1~3:1로 권했고, 명세 예시 150/50은 3:1이다([관련 논문](#관련-논문)).
-- **실제 효과**: #7에서 블러 뒤 기울기 50 이상인 픽셀은 46,319개(띠)인데 Canny 결과는 11,099픽셀(얇은 선)이다. 임계값을 high 하나(150/150)로 쓰면 엣지가 7,753픽셀로 줄어 테두리가 끊기고 문서를 못 찾는다. low 하나(50/50)로 쓰면 #7은 여전히 성공(0.92%)하지만 윤곽선이 402개 → 681개로 늘어 후보가 지저분해진다([logs/exp_theory.log](logs/exp_theory.log)). 그림자 사진 #6은 50/150에서 왼쪽·위 테두리가 끊겨 실패하고, 25/75로 낮추면 엣지가 9,576 → 15,841픽셀로 늘며 테두리가 이어져 성공한다(1.7%, 단계별 중간 결과 그림의 2·3줄).
+- **실제 효과**: #7에서 블러 뒤 기울기 50 이상인 픽셀은 46,319개(띠)인데 Canny 결과는 11,099픽셀(얇은 선)이다. 임계값을 high 하나(150/150)로 쓰면 엣지가 7,753픽셀로 줄어 테두리가 끊기고 문서를 못 찾는다. low 하나(50/50)로 쓰면 #7은 여전히 성공(0.92%)하지만 윤곽선이 402개 → 681개로 늘어 후보가 지저분해진다([logs/exp_theory.log](logs/exp_theory.log)). 그림자 사진 #6은 50/150에서 위·오른쪽 테두리가 끊겨 실패하고, 25/75로 낮추면 엣지가 9,576 → 15,841픽셀로 늘며 테두리가 이어져 성공한다(1.7%, 단계별 중간 결과 그림의 2·3줄).
 - **깨지는 조건**: 종이와 배경의 밝기 차가 임계값보다 작을 때. #4를 0.5배 어둡게 하면 테두리 기울기가 73 → 37로 절반이 되어 엣지가 13,548 → 4,442픽셀로 줄고 실패한다([report.md 0절](report.md#왜-어두운-사진에서-엣지-검출이-어려운가)). 실제 실패는 #6(대리석 위 흰 영수증)과 #13(명함 모서리)이다. 반대로 low를 너무 낮추면 #14처럼 매트 무늬가 테두리에 붙는다. 한 값으로 둘을 함께 맞추기 어려운 이유는 [파라미터 딜레마](report.md#3-파라미터-딜레마)에 있다.
+
+**단계 안에서 일어나는 일 ①·② 기울기와 NMS** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): 아래 그림의 28×28 확대에서 기울기가 50을 넘는 픽셀은 131개로 몇 픽셀 두께의 띠지만, NMS 뒤에는 35개(1픽셀 선)만 남는다. 초록 점선 한 줄의 기울기는 `62, 148, 168, 116, 52`처럼 퍼져 있고, 화살표(기울기 방향)가 가로를 가리키므로 좌우 이웃과 비교해 가장 큰 168 한 칸만 남긴다.
+
+**설명용 재구현**: cv2.Canny는 중간 결과(기울기 방향, NMS, 약한 엣지)를 꺼내 주지 않는다. 그래서 이 그림과 다음 그림은 OpenCV와 같은 규칙(Sobel 3×3, 기울기 크기 |gx|+|gy|, 방향 4가지, 가장자리 복제, 8방향 연결)을 NumPy로 다시 짜서 그렸다. 20장 모두에서 최종 엣지가 cv2.Canny와 픽셀 단위로 100% 같았다. 정확히는 OpenCV가 "low 초과", "high 초과"로 비교한다(정수 기울기라 "이상"과는 값이 딱 50, 150인 픽셀만 다르다).
+
+![Canny ① 기울기 크기와 방향, ② NMS](figures/mech_canny_grad_nms.png)
+
+**단계 안에서 일어나는 일 ③ 히스테리시스**: #7은 위·오른쪽 변의 기울기가 100 안팎이라 강한 엣지(150 초과)가 거의 없지만, 강한 엣지가 많은 아래·왼쪽 변과 이어져 있어 약한 엣지(노랑)로 각각 97%·94%가 살아남는다. #6은 오른쪽 변의 71%에 약한 엣지(파랑)가 있는데도 강한 엣지와 이어지지 않아 전부 버려지고, 위 변은 변 근처 최대 기울기의 중앙값이 48로 low(50)에도 못 미쳐 61%가 후보조차 아니다. 그래서 #6은 기본값에서 테두리가 닫히지 않는다(약한 엣지 중 살아남은 비율: #7 6,328픽셀 중 3,346, #6 11,528픽셀 중 4,616).
+
+![Canny ③ 히스테리시스: #7 성공 vs #6 실패](figures/mech_canny_hysteresis.png)
 
 #### 5. 3×3 팽창 1번
 
@@ -169,6 +205,10 @@ scanner.py                         pipeline.scan(image, params)
 - **왜 이 방법인가**: 끊김을 더 많이 메우려면 커널을 키우거나 여러 번 할 수 있지만, 그만큼 테두리 옆의 다른 물체(펜, 손가락, 무늬)도 붙는다. 1번은 "작은 틈만 메우고 다른 물체와는 떨어진 상태"를 유지하는 가장 작은 값이다.
 - **실제 효과**: 20장 엄격 성공이 팽창 0번 6장, 1번 7장, 3번 6장이다. 0번과 3번 모두 #14를 잃는다([logs/exp_theory.log](logs/exp_theory.log)). 실패 13장에서 3번으로 늘려 고친 사진은 0장이었다([logs/exp_failures.log](logs/exp_failures.log)).
 - **깨지는 조건**: 틈이 팽창으로 메울 수 있는 폭보다 넓을 때(#6 기본값은 3번 팽창해도 못 찾음), 그리고 테두리 옆에 다른 물체가 가까울 때. #9는 3번 팽창하면 펜까지 붙어 오차 53.9%, #19는 3번이면 아예 못 찾는다.
+
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): 팽창 0번이면 실패하는 #14에서, 오른쪽 변 아래쪽(x 743~745, y 429~431)의 Canny 선이 대각선으로 한 칸 끊겨 있다(가장 가까운 두 픽셀 거리 2.8px). 3×3 팽창 뒤 그곳을 확대한 24×24 안의 엣지는 66 → 211픽셀, 따로 떨어진 조각은 4 → 2개가 되어 끊긴 곳이 이어진다. #14는 팽창 0번이면 면적을 통과한 껍질이 꼭짓점 5개가 되어 못 찾고, 1번이면 찾는다.
+
+![3×3 팽창: 끊긴 테두리 잇기 (#14)](figures/mech_dilate.png)
 
 **A의 코드**: [`src/preprocess.py`](src/preprocess.py) 긴 변 800px로 축소 → 흑백 → 가우시안 블러, [`src/edges.py`](src/edges.py) Canny(low, high) → 3x3 팽창으로 끊긴 곳 잇기.
 
@@ -184,6 +224,10 @@ scanner.py                         pipeline.scan(image, params)
 - **실제 효과**: #7은 윤곽선 402개 중 면적 조건을 통과한 것이 1개(문서)뿐이었다. #6 기본값은 306개 중 1개가 통과했지만 그 모양이 문서가 아니었다(아래 7). 출처: [logs/exp_architecture.log](logs/exp_architecture.log), [logs/exp_theory.log](logs/exp_theory.log)
 - **깨지는 조건**: 테두리가 한 군데라도 끊기면 윤곽선이 테두리 안팎을 오가는 가는 선이 되어 넓이가 0에 가깝다. #7의 테두리 윤곽선은 넓이가 사진의 0.95%뿐이었다. 그래서 볼록 껍질(R8)이 필요했다(아래 8).
 
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #7은 윤곽선 402개(볼록 껍질로 바꾼 뒤) 중 면적 1위(34.2%)만 10%를 넘고, 2위부터는 0.55% 이하다. 배경이 복잡한 #14는 윤곽선이 1,795개이고 10%를 넘는 것이 2개인데, 1위(87.1%, 천 무늬까지 감싼 껍질)는 꼭짓점이 7개라 탈락하고 2위(43.9%, 문서)가 뽑힌다. 면적 11위 이하는 검사하지 않는다(R5).
+
+![윤곽선 고르기: 면적 순 막대그래프와 상위 10개](figures/mech_contours.png)
+
 #### 7. 꼭짓점 근사 (approxPolyDP, 둘레의 2%)
 
 - **목적**: 수십 개 점으로 된 윤곽선을 꼭짓점 몇 개로 줄여 "사각형인가"를 판단한다.
@@ -191,6 +235,10 @@ scanner.py                         pipeline.scan(image, params)
 - **왜 이 방법인가**: ε를 픽셀 고정값이 아니라 **둘레의 비율**로 정하면 문서가 크게 찍히든 작게 찍히든 같은 정도의 "휨"을 허용한다. 투시 변환은 직선을 직선으로 보내므로([관련 논문](#관련-논문), Hartley & Zisserman p.1) 종이의 곧은 네 변은 사진에서도 곧은 네 변이고, 꼭짓점 4개를 찾는 것이 원리적으로 맞다.
 - **실제 효과**: #7에서 고른 볼록 껍질은 점 29개, 둘레 1,650.6px(800×600 사진 기준)이다. ε를 둘레의 0.5%(8.3px)로 하면 꼭짓점이 5개라 탈락하고, 1%(16.5px), 2%(33.0px), 5%(82.5px)에서는 4개다([logs/exp_theory.log](logs/exp_theory.log)). 2%는 사람이 정한 값이지만 0.5%처럼 작은 휨에 걸리지도 않고, 5%처럼 다른 모양까지 4점으로 뭉개지도 않는 중간이다.
 - **깨지는 조건**: 종이가 평면이 아닐 때. 구겨지고 모서리가 접힌 #1은 꼭짓점이 5개라 탈락한다. ε를 5%까지 키우면(R9) #1은 사각형이 나오지만 14.5% 어긋나고, 성공하던 #5가 깨진다(더 큰 다른 윤곽선이 4점이 되어 먼저 뽑힘, [report.md 4절](report.md#4-규칙-기반의-한계)). #6 기본값에서는 면적을 통과한 껍질이 꼭짓점 3개(삼각형)로 근사되어 탈락했다(단계별 중간 결과 그림의 2줄 ⑦열).
+
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #7 볼록 껍질(점 29개)의 허용 오차는 둘레 1,650.6px × 2% = 33.0px다. 서로 가장 먼 두 점(오른쪽 위, 왼쪽 아래)에서 시작해, 1단계에서 양쪽의 가장 먼 점이 301.5px, 235.4px 떨어져 있어 꼭짓점이 4개가 되고, 2단계에서는 가장 먼 점이 2.9~11.7px로 모두 33.0px보다 가까워 더 늘지 않는다. 허용 오차를 0.5%(8.3px)로 줄이면 오른쪽 아래 모서리의 작은 휨이 꼭짓점으로 남아 5개가 된다. 윗줄 단계 그림은 설명용 재구현이고, 결과 4점은 cv2.approxPolyDP와 같다.
+
+![꼭짓점 근사: Douglas–Peucker 단계와 허용 오차 비교](figures/mech_approx.png)
 
 #### 8. 사각형 고르기 규칙 R4~R8
 
@@ -201,6 +249,19 @@ scanner.py                         pipeline.scan(image, params)
 - **깨지는 조건**(규칙별 사진은 [report.md 4절](report.md#4-규칙-기반의-한계)): R4는 콜라주 #19(정답 칸 6.9%), R5는 배경이 없어 가장 큰 사각형이 문서 안 표인 #16, R7은 모서리가 화면 밖인 7장(#0, #2, #3, #8, #9, #12, #15), R8은 집게까지 감싼 #17. R8이 #7에서는 끊긴 테두리를 이어 주고 #17에서는 가림까지 감싸는 것처럼, 같은 규칙이 사진에 따라 반대로 작동한다.
 
 ![끊긴 테두리에서 볼록 껍질(R8)이 필요한 이유](figures/architecture_contour_rules.png)
+
+#### 실험 규칙 R13: 변 연장으로 꼭짓점 복원 (기본 꺼짐)
+
+모서리가 화면 밖에 있거나 그림자로 테두리가 끊겨 사각형이 닫히지 않을 때, 사진에 남은 곧은 변을 직선으로 늘려 이웃한 두 직선이 만나는 점을 꼭짓점으로 삼는다(사진 밖 좌표도 된다). R1~R8이 사각형을 못 찾았을 때만 쓰므로 기존 성공 사진은 바뀌지 않는다. 사진 전체 허프 변환은 쓰지 않고, 후보 윤곽선(껍질 넓이 ≥ 10%)의 볼록 껍질 위에서만 변을 찾는다. 사진 가장자리에 붙은 조각과 엣지가 없는 곳을 건너지른 조각은 버린다. 변이 정확히 4개일 때만 사각형을 만들고, 볼록·내각 40~140°·사진 안 넓이 10% 이상·꼭짓점이 사진 밖으로 50% 이내·마주 보는 변 길이 비 0.5 이상을 모두 통과해야 한다.
+
+- 코드: `src/fallbacks.py` (`side_extension_quad`, `detect_with_side_extension`), 실험: `experiments/exp_r13.py`, 테스트: `tests/test_r13.py`
+- 결과 ([logs/exp_r13.log](logs/exp_r13.log)): 엄격 성공 7/20 → 7/20 (새로 고친 사진 0, 새로 깨진 사진 0), 문서 없는 사진 6장 오탐 0. 판정이 바뀐 사진은 #15(못 찾음 → 사각형) 하나다. 사진 안 꼭짓점은 2~3px로 맞지만 화면 밖 꼭짓점이 정답 추정과 135~201px 달라 엄격 기준으로는 실패다(정답 쪽 추정이 틀렸을 가능성은 report.md에 적었다).
+- 한계: 화면 밖에 있던 내용은 복원되지 않는다(펴진 결과에서 그 부분은 비어 있다). 보이는 변이 3개 이하이거나, 변이 엣지로 안 나오거나, R1~R8이 이미 틀린 사각형을 낸 사진에는 쓸 수 없다.
+- 엄격 기준 이득이 없어 앱 기본값에는 넣지 않았다. 자세한 내용: [report.md](report.md) "R13 변 연장으로 꼭짓점 복원".
+
+![R13 복원 예](figures/r13_recovery.png)
+
+![R13 실패 예](figures/r13_failures.png)
 
 #### 9. 꼭짓점 정렬 (atan2)
 
@@ -228,6 +289,10 @@ scanner.py                         pipeline.scan(image, params)
 
 ![꼭짓점 정렬과 투시 변환](figures/architecture_order_warp.png)
 
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): `warpPerspective`는 결과 654×953의 픽셀 (u, v)마다 M의 역행렬을 곱하고 세 번째 값 w로 나눠 "원본의 어디서 색을 가져올지"를 거꾸로 구한다. 결과에서 같은 가로 간격 393px가 원본에서는 위쪽 297.4px, 아래쪽 371.9px로 달라지는데, w가 위치마다 0.73~0.96으로 달라서다(아래쪽이 카메라에 가까워 크게 찍혔다). 원본 위치는 보통 칸 사이(예: x=757.51, y=395.43)라서 둘레 4칸 255, 129, 99, 12를 거리에 따라 0.277, 0.293, 0.209, 0.221로 섞어 131.7을 만들고(쌍선형 보간), 실제 결과 픽셀은 132였다(OpenCV는 가중치를 1/32 단위로 반올림해 계산).
+
+![투시 변환의 역사상과 쌍선형 보간](figures/mech_warp_inverse.png)
+
 #### 11. 출력 크기 (종횡비)
 
 - **목적**: 펼 직사각형의 가로·세로를 정해 결과가 찌그러지지 않게 한다. 종횡비는 가로와 세로 길이의 비율이다.
@@ -249,6 +314,10 @@ scanner.py                         pipeline.scan(image, params)
 - **왜 이 방법인가**: 전역 이진화(Otsu 1979)는 히스토그램(밝기마다 픽셀이 몇 개인지 센 막대그래프) 전체를 보고 문턱값 **하나**를 고른다. "글씨 / 종이" 두 무리를 가정하는데, 그림자가 지면 "그늘진 종이"라는 세 번째 무리가 생겨 문턱값이 밝은 종이와 그늘진 종이 사이로 가 버린다([관련 논문](#관련-논문), Otsu p.62).
 - **실제 효과**: 정답 꼭짓점으로 편 사진에서 검정 비율이 #6(나뭇잎 그림자) Otsu 53.3% vs 적응형 7.8%, #12 31.8% vs 6.9%, #17 24.8% vs 5.8%였다. 정상 스캔본은 10% 안팎이다(아래 표, [logs/exp_binarize.log](logs/exp_binarize.log)).
 - **깨지는 조건**: 블록이 그림자 폭보다 크면 한 블록 안에 밝은 곳과 어두운 곳이 섞여 경계에 검은 띠가 남는다. 블록 101에서 #6 9.7%, #17 8.6%, #12 10.5%로 늘었다. 블록이 글자 획보다 작으면 굵은 글자 속이 비어 보인다. "글자보다 크고 그림자보다 작은 블록"이 사진마다 달라서 검출의 파라미터 딜레마와 같은 문제가 남는다.
+
+**단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #6을 정답 꼭짓점으로 편 사진(505×840)의 y=590 한 줄은 가운데가 햇빛을 받아 밝고(넓게 흐린 밝기 239) 오른쪽 끝은 그늘(134)이다. 전역 Otsu 문턱값 183(빨간 선)은 그늘진 종이(140 안팎)를 통째로 검게 칠해 이 줄의 45.1%가 검정이 되지만, 적응형 문턱값(주변 21×21 가우시안 평균 − 10, 파란 곡선)은 그늘을 따라 내려가 글씨만 검게 남기고 검정은 6.1%다. 이 줄에서 "183보다 어둡지만 주변 평균 − 10보다 밝은" 픽셀 161개가 두 방법이 갈리는 곳이다.
+
+![적응형 이진화: 그림자를 가로지르는 한 줄](figures/mech_adaptive.png)
 
 #### 적응형 이진화 vs 전역 이진화
 
@@ -295,6 +364,7 @@ scanner.py                         pipeline.scan(image, params)
 - **어떤 값으로도 안 되는 사진이 10장**이다. 원인은 값이 아니라 가정에 있다. 문서 모서리가 화면 밖(7장), 종이가 화면을 꽉 채워 테두리가 없음(#16), 콜라주라 정답 칸이 사진의 6.9%뿐이라 면적 규칙(10%)에 걸림(#19), 명함 모서리 색이 책상과 비슷함(#13).
 - **규칙을 더하면 고치는 만큼 깨진다**: "밝기·채도로 종이 찾기"(R10)만 쓰면 9장으로 늘지만, 문서가 없는 사진 6장 중 3장에서 문서를 찾았다고 거짓말한다. "못 찾으면 사진 전체를 문서로"(R12)는 6장 모두에서 거짓말하고 성공은 하나도 늘지 않는다.
 - **어두우면 엣지가 사라진다**: #4를 0.5배 어둡게 하면 테두리 밝기 기울기가 73 → 37로 절반이 되어 Canny 50/150에서 엣지가 13,548 → 4,442픽셀로 줄고 검출에 실패한다. 0.25배에서는 엣지가 0개다.
+- **그래서 학습 기반이 필요하다**: 위 한계(화면 밖 모서리, 그림자, 구겨짐, 규칙 추가의 오탐)가 연구에서는 어떻게 풀려 왔는지, 대표 모델(DocUNet, DewarpNet, DocTr, DocTr++, UVDoc 등)과 원문 발췌는 부록의 [왜 학습 기반이 필요한가](#왜-학습-기반이-필요한가-규칙의-한계에서-딥러닝-문서-복원까지)에 정리했다.
 
 ### 명세 기준 통과 여부
 
@@ -403,6 +473,9 @@ bash scripts/run_all.sh
 | 보너스 1·2·3 | `uv run python experiments/exp_bonus_conv.py` (`_aspect`, `_pdf`) | `logs/exp_bonus_*.log`, `figures/bonus_*.png` |
 | 구조 그림 | `uv run python experiments/exp_architecture.py` | [logs/exp_architecture.log](logs/exp_architecture.log), `figures/architecture_*.png` |
 | 단계별 이론 숫자와 그림 | `uv run python experiments/exp_theory.py` | [logs/exp_theory.log](logs/exp_theory.log), [figures/theory_stages.png](figures/theory_stages.png) |
+| 단계 안의 원리 그림 (Canny 설명용 재구현 일치 확인 포함) | `uv run python experiments/exp_mechanics.py` | [logs/exp_mechanics.log](logs/exp_mechanics.log), `figures/mech_*.png` |
+| 블러 대신 SVD 저랭크 근사 비교 | `uv run python experiments/exp_svd_vs_blur.py` | [logs/exp_svd_vs_blur.log](logs/exp_svd_vs_blur.log), [figures/svd_vs_blur.png](figures/svd_vs_blur.png) |
+| 실험 규칙 R13 (변 연장으로 꼭짓점 복원) | `uv run python experiments/exp_r13.py` | [logs/exp_r13.log](logs/exp_r13.log), `results/r13_*.csv`, `figures/r13_*.png` |
 | 앱 동작 (에러, 저장, 트랙바, 웹캠) | `uv run python experiments/exp_app_demo.py` | [logs/exp_app_demo.log](logs/exp_app_demo.log), [results/app_errors.csv](results/app_errors.csv) |
 | 한눈에 보기 그림 (`run_all.sh`에는 없음, 따로 실행) | `uv run python experiments/exp_overview.py` | [figures/overview_before_after.png](figures/overview_before_after.png) |
 
@@ -426,13 +499,13 @@ codyssey_A3-1/
 │   ├── conv_numpy.py    # 보너스 1: NumPy 가우시안 블러 5가지
 │   ├── aspect.py        # 보너스 2 확장: 투영 기하로 종횡비 추정 (Zhang & He)
 │   ├── pdf_export.py    # 보너스 3: Pillow로 PDF
-│   ├── fallbacks.py     # 실험용 추가 규칙 R10~R12
+│   ├── fallbacks.py     # 실험용 추가 규칙 R10~R13
 │   ├── metrics.py       # 정답 비교 (꼭짓점 오차, 보이는 영역 IoU)
 │   └── plotting.py      # 그림 공통 설정 (AppleGothic, 저장)
 ├── experiments/         # exp_eda, exp_evaluate, exp_param_grid, exp_param_fine, exp_failures, exp_rules, exp_binarize,
-│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_app_demo, exp_overview, common.py
+│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_mechanics, exp_svd_vs_blur, exp_r13, exp_app_demo, exp_overview, common.py
 ├── scripts/             # download_data.py, build_annotations.py, run_all.sh
-├── tests/test_core.py   # 정렬, 기하, 블러 일치, 에러 처리, 파이프라인, 지표, PDF
+├── tests/              # test_core.py (정렬, 기하, 블러 일치, 에러 처리, 파이프라인, 지표, PDF), test_r13.py (R13)
 ├── annotations/         # 정답 꼭짓점 20장, 촬영 조건 (git 포함)
 ├── logs/  results/  figures/   # 실행 결과 (git 포함)
 ├── data/  outputs/      # 사진, 앱이 저장한 결과 (git 제외)
@@ -725,6 +798,230 @@ codyssey_A3-1/
 - J. Sklansky, "Finding the convex hull of a simple polygon," Pattern Recognition Letters, vol. 1, no. 2, pp. 79–83, 1982. — R8의 `cv2.convexHull`이 쓰는 알고리즘(OpenCV 함수 설명에 `Sklansky82`). 무료 원문을 찾지 못했다.
 
 **원전을 넣지 않은 표준 방법**: Sobel 미분(Canny 안에서, 그리고 EDA의 테두리 기울기 측정에 씀)은 널리 알려진 출처가 1968년 발표라 인용할 학술지 원문이 없다. 적응형 이진화는 OpenCV의 "주변 가우시안 가중 평균 − C" 방식이다. Sauvola & Pietikäinen(2000)이나 Bradley & Roth(2007)처럼 이름 붙은 방법과 식이 달라 그 논문들은 넣지 않았다.
+
+### 왜 학습 기반이 필요한가: 규칙의 한계에서 딥러닝 문서 복원까지
+
+> **이 절에서 알 수 있는 것**: 이 프로젝트에서 잰 숫자가 "규칙을 더 잘 짜면 된다"가 아니라 "문서다움을 데이터에서 배워야 한다"를 가리키는 이유, 그리고 연구자들이 같은 벽을 어떤 순서로 넘어왔는지(문서 위치 찾기 → 펴기·조명 보정), 대표 모델과 그 한계.
+>
+> [실제 프레임워크와 비교의 4번 표](#실제-프레임워크와-비교)는 "규칙 vs 학습"을 개념으로만 나눴고, [report.md 5절](report.md#5-학습-기반-접근이-필요한-이유)은 "학습하면 이렇게 될 것이다"라는 가설을 적었다. 이 절은 그 가설마다 **실제로 그 문제를 푼다고 주장한 논문과 그 논문의 숫자**를 붙인다. **이 저장소에서 딥러닝 모델을 돌려 보지는 않았다.** 아래 논문 숫자는 각 논문의 벤치마크에서 나온 것이고, 이 프로젝트의 20장 결과(7/20)와 바로 비교할 수 없다.
+
+원문 PDF를 내려받아 텍스트를 뽑은 뒤, 인용한 문장이 원문에 그대로 있는지 확인했다(띄어쓰기·줄바꿈 하이픈·합자만 정리). 쪽 번호는 **PDF 쪽**이다(학회 논문집 쪽 번호와 다를 수 있다). 원문을 구하지 못한 논문은 인용하지 않고, 다른 논문이 그 논문을 설명한 문장만 "2차 인용"으로 표시했다.
+
+#### 1. 숫자로 본 규칙의 벽: 가정 → 깨진 것 → 학습이 대신 배우는 것
+
+| 이 프로젝트의 숫자 | 규칙이 가정한 것 | 실제로 깨진 것 | 학습 기반이 대신 배우는 것 | 그 문제를 다룬 논문 (아래 2절) |
+|---|---|---|---|---|
+| 294개 설정 중 최고가 **8장**, 사진마다 최적값을 고르면 **10장**. 20장 모두 되는 값은 없음 ([report.md 3절](report.md#3-파라미터-딜레마)) | 블러·Canny 값 하나가 모든 사진에 맞는다 | #6은 약한 엣지를 살려야, #14는 끊어야 성공 | 사진을 보고 "어디가 문서 경계인가"를 정하는 함수 자체. 값을 사람이 고르지 않는다 | 분할(U-Net) 계열, 꼭짓점 회귀 계열 |
+| 어떤 설정으로도 안 되는 사진 **10장**. 그중 **화면 밖 모서리 7장**은 엄격 성공 **0장**. 변을 이어 교점을 구하는 R13을 더해도 0장 ([report.md R13](report.md#r13-변-연장으로-꼭짓점-복원-나중에-더한-실험)) | 네 모서리가 모두 사진 안에 있다 (R7) | 꼭짓점이 사진 밖이면 닫힌 사각형이 안 생김 | 보이는 변·글자 방향에서 사진 밖 꼭짓점 좌표를 추정. 또는 꼭짓점 없이 보이는 부분만 펴기 | LDRNet(꼭짓점 추정), DocTr++(경계 없는 문서 펴기) |
+| 그림자 행 **0/5** 성공 | "밝기 차 = 종이 테두리" | 그림자 경계도 밝기 차라서 테두리와 구분이 안 됨 | 그림자가 진 문서 사진을 보고 "그림자 경계"와 "종이 경계"를 따로 배움 | SmartDoc 이후 학습 검출기, BEDSR-Net·DocShadow(그림자 제거) |
+| #4를 0.5배 어둡게 하면 테두리 기울기 **73 → 37**, 엣지 **13,548 → 4,442**픽셀, 검출 실패. 0.25배면 엣지 **0개** ([logs/exp_eda.log](logs/exp_eda.log)) | 밝기 차가 Canny 문턱값(50/150)보다 크다 | 어두우면 밝기 차 자체가 절반이 됨 | 밝기 차 하나가 아니라 색·질감·글자 배치를 함께 봄 | LDRNet이 규칙 기반의 약점으로 바로 이 점을 지적 |
+| 규칙 R10(밝기·채도) 추가 시 문서 없는 6장 중 **3장**, R12는 **6장** 모두 오탐 ([logs/exp_rules.log](logs/exp_rules.log)) | 밝고 무채색이면 종이다 | 회색 단색·체크무늬 천도 밝고 무채색 | "문서 있음/없음"을 함께 학습해 "없음"이라고 답하는 출력 | LDRNet(문서 분류 가지를 따로 둠) |
+| 구겨진 #1(꼭짓점 5개로 탈락)·#3(39.8% 어긋남) | 종이는 평면이라 3×3 행렬(호모그래피) **하나**로 펼 수 있다 | 구겨진 종이는 곳마다 휘는 방향이 달라 행렬 하나로 안 펴짐 | 픽셀마다 "어디서 가져올지"를 정하는 지도(변위 지도, 격자) | DocUNet → DewarpNet → … → UVDoc |
+| 블러를 SVD 저랭크 근사로 바꾸면 엄격 성공 **0~3장**(블러 7×7은 7장), 원본 크기에서 **657ms vs 0.88ms** ([logs/exp_svd_vs_blur.log](logs/exp_svd_vs_blur.log)) | "더 좋은 수학 도구로 잡음을 지우면 나아진다" | 도구를 바꿔도 뒤 단계(Canny → 가장 큰 볼록 사각형)의 가정이 같으면 결과가 나아지지 않음 | 도구 하나가 아니라 "문서다움"의 정의 자체를 데이터로 바꿈 | (특정 논문 없음. 이 표 전체의 결론) |
+
+정리하면, 7장에서 멈춘 이유는 **값**이 아니라 **"문서 = 사진 안에서 밝기 차가 가장 큰 볼록 사각형, 그리고 평면"이라는 정의**에 있다. 연구 흐름도 같은 순서로 이 정의를 하나씩 바꿔 왔다. 문제는 두 갈래로 나뉜다.
+
+- **(a) 문서가 어디 있나** (꼭짓점·경계 찾기): 이 프로젝트의 A·B 단계(R1~R8).
+- **(b) 찾은 문서를 어떻게 펴고 깨끗하게 하나** (펴기·조명 보정): 이 프로젝트의 C·D 단계(호모그래피 + 적응형 이진화).
+
+#### 2-a. 문서 위치 찾기: 규칙 → CNN 꼭짓점 → 분할 → 가벼운 회귀
+
+**① 2007, 규칙의 시작: Zhang & He 화이트보드 스캐너** (원문 확인. 인용은 [관련 논문](#관련-논문)에 있음)
+
+엣지 → 허프 직선 → 사각형 만들기·고르기라는 흐름이 이 논문에서 나왔다. 2021년의 한 리뷰는 이 흐름의 숨은 가정을 이렇게 짚었다.
+
+> "Thus, they imply that boundaries of the whiteboard are visible" (Tropin 외 2021, PDF p.2)
+
+→ 화이트보드는 크고 벽에 붙어 있어서 네 변이 늘 보인다. 손에 든 종이는 그렇지 않다. 이 프로젝트의 R7(네 모서리가 다 보인다)과 같은 가정이다.
+
+**② 2015, SmartDoc 대회: 규칙 기반 8팀의 성적표** (원문 확인. J.-C. Burie 외, "ICDAR2015 Competition on Smartphone Document Capture and OCR (SmartDoc)," ICDAR 2015)
+
+- 태블릿으로 찍은 영상 150개, 약 25,000프레임에서 문서 사각형을 찾는 대회였다. 점수는 정답 사각형과 겹친 넓이 비율(Jaccard, 이 프로젝트의 IoU와 같은 뜻)이다.
+- 참가 8개 방법이 **모두 규칙 기반**이었다(Canny, 선분 검출기 LSD, 허프 변환, 모양 나무(Tree of Shapes) 등. 원문 II-C절 참가자 설명으로 확인).
+- 1등 LRDE의 평균은 **0.9716**이었다(Table I). 그런데 배경별로 나누면(Table II) 쉬운 배경01에서는 대부분 0.96~0.99인데, **물체가 문서를 크게 가리는 배경05**에서는 8팀 평균이 **0.4041**, 최하위는 **0.0113**이었다.
+
+> "Severe occlusions (background05) are very challenging." (p.3)
+
+→ 규칙이 깔끔한 배경에서는 이미 0.97까지 갔지만, **가려지거나 경계가 안 보이면 무너진다**는 것이 2015년에 이미 숫자로 나왔다. 이 프로젝트의 "화면 밖 7장 엄격 성공 0장"과 같은 모양의 실패다.
+
+**③ 2017, CNN이 꼭짓점 4개를 직접 맞히다: Javed & Shafait** (**원문 확인 못 함**. K. Javed, F. Shafait, "Real-Time Document Localization in Natural Images by Recursive Application of a CNN," ICDAR 2017, pp.105–110)
+
+원문 PDF를 구하지 못해 다른 논문의 설명만 옮긴다.
+
+> "[10] predict the points in a sparse-prediction way to locate the four points directly. To improve the precision, it uses CNN recursively to fix the coordinates errors." (LDRNet 논문 2022, PDF p.4, 2차 인용)
+
+→ 엣지를 찾고 사각형을 고르는 단계 없이, 사진을 넣으면 **꼭짓점 좌표 4쌍이 바로 나온다.** 그 근처를 잘라 다시 넣어 좌표를 다듬는다. LDRNet 논문의 표(Table 1)에 이 방법이 SmartDoc **배경05에서 0.9478**로 실려 있다. 같은 표의 규칙 1등 LRDE는 0.8613이다. (저자 초록의 "복잡한 배경에서 86% → 94%"라는 문장은 검색 요약으로만 봤고 원문으로 확인하지 못했다.)
+
+**④ 2020, 픽셀마다 "문서냐 아니냐"를 칠하다: HU-PageScan / OctHU-PageScan** (OctHU 원문 확인. R. B. das Neves Junior 외, "A Fast Fully Octave Convolutional Neural Network for Document Image Segmentation," arXiv:2004.01317, 2020)
+
+- U-Net(사진을 줄였다 키우며 픽셀마다 이름표를 붙이는 신경망)으로 문서 영역을 칠하고, 그 테두리를 사각형으로 만든다. 이 프로젝트의 "엣지 → 윤곽선" 대신 "학습한 마스크 → 윤곽선"이다.
+- 새로 만든 브라질 신분증 사진 20,000장 데이터에서 U-Net이 **0.9916**, 가볍게 만든 OctHU가 **0.9456**(Table II). 대신 OctHU는 학습할 값이 **93.52%** 적고 추론이 최대 **75.13%** 빠르다.
+
+> "the U-Net based approach is computationally expensive for a real application" (p.1, 초록)
+
+→ 학습 기반은 정확했지만 **무거웠다.** 이후 연구의 큰 줄기가 "정확도는 유지하고 가볍게"가 된 이유다. 한 리뷰의 SmartDoc 비교표(Tropin 외 2021, Table 1)에서 원조 HU-PageScan(IET Image Processing 2020, **원문 확인 못 함**)이 **0.9912~0.9934**로 1위다.
+
+**⑤ 2020, 허프 변환을 신경망 안에 넣다: HoughEncoder** (**원문 확인 못 함**. A. Sheshkus 외, "HoughEncoder: Neural Network Architecture for Document Image Semantic Segmentation," ICIP 2020)
+
+> "In [20], the number of parameters was reduced by a factor of 100 via the Fast Hough Transform [21] and its inverse." (Tropin 외 2021, PDF p.2, 2차 인용)
+
+→ 규칙 시대의 "직선 찾기(허프)"를 버리지 않고 신경망의 한 층으로 넣어, 사진 전체를 가로지르는 직선 정보를 한 번에 모은다. 신분증 데이터 MIDV-500에서 평균 IoU **0.9600**(꼭짓점 3개 이상이 사진 안인 11,965장. Tropin 외 2021 Table 2에 옮겨 실린 값).
+
+**⑥ 2021, 규칙의 반격과 그 한계: 개선된 허프 방법** (원문 확인. D. V. Tropin 외, "Advanced Hough-based method for on-device document localization," Computer Optics, arXiv:2106.09987)
+
+- 규칙 기반으로 SmartDoc **0.9866**(Table 1), iPhone 6에서 프레임당 **65ms**. 신경망 U-Net 다음 2위다.
+
+> "Still, the employment of neural networks on smartphones remains ambiguous." (PDF p.2)
+
+- 그런데 같은 논문의 MIDV-500 결과(Table 2)를 나누어 보면, 자기 방법의 평균 IoU가 **네 꼭짓점이 모두 사진 안이면 0.9830, 전체 15,000장이면 0.9056**이다.
+
+→ 두 가지를 알려 준다. 첫째, **깔끔한 배경에서는 잘 만든 규칙이 학습만큼 좋다**(학습이 무조건 이기는 것은 아니다). 둘째, 가장 잘 만든 규칙도 **꼭짓점이 사진 밖으로 나가면 점수가 떨어진다.** 이 프로젝트의 화면 밖 7장 문제는 이 분야 전체의 숙제였다.
+
+**⑦ 2022, 가볍게 + 가려진 꼭짓점까지: LDRNet** (원문 확인. H. Wu 외, "LDRNet: Enabling Real-time Document Localization on Mobile Devices," ECML-PKDD 2022, arXiv:2206.02136)
+
+먼저 규칙 기반의 약점을 이렇게 정리했다.
+
+> "if the color of the background and the document are difficult to distinguish, or if the image is captured with insufficient lighting, the borders of the document may not be detected." (PDF p.4)
+
+→ 이 프로젝트의 #6(흰 영수증 + 흰 대리석), #13(명함과 책상 색이 비슷), 그리고 어둡게 한 #4(기울기 73 → 37)와 같은 말이다.
+
+> "LDRNet is able to predict the occluded points, including the points occluded by other objects and the points out of the input image." (PDF p.10)
+
+→ 꼭짓점 좌표를 직접 내므로 **사진 밖 꼭짓점도 좌표로 답할 수 있다.** 가벼운 신경망 위에 꼭짓점·테두리 선·"문서 종류" 세 갈래 출력을 붙였다. SmartDoc 배경05에서 **0.9858**(Table 1, 규칙 1등 LRDE 0.8613). 문서 분류 가지는 "문서 없음"을 답할 자리이기도 하다(이 프로젝트 R10·R12의 오탐 문제와 연결). 사진 밖 꼭짓점 예측은 그림(Fig. 5)으로만 보였고 숫자는 내지 않았다.
+
+#### 2-b. 문서 펴기·복원: 행렬 하나 → 픽셀마다의 지도 → 3D 모양 → 실제 사진 → 경계 없는 문서
+
+이 프로젝트의 C단계는 3×3 행렬 하나로 편다. 종이가 평면이면 이것으로 충분하지만([Hartley & Zisserman 인용](#관련-논문)), 구겨진 #1·#3에서는 안 된다. 아래 논문들은 "행렬 하나" 대신 **사진의 픽셀마다 "펴진 결과의 어느 자리로 보낼지"를 적은 지도**(변위 지도, warping flow)를 신경망이 그리게 한다.
+
+이 분야의 숫자 두 가지를 먼저 설명한다. 둘 다 DocUNet이 만든 **DocUNet 벤치마크**(실제 문서 65장 × 2가지로 구김 = 130장, 정답은 평판 스캐너 스캔본)에서 잰다.
+
+- **MS-SSIM** (0~1, 클수록 좋음): 편 결과와 스캔본이 여러 크기로 봤을 때 얼마나 닮았나.
+- **LD**, Local Distortion (픽셀, 작을수록 좋음): 편 결과의 점들이 스캔본의 제자리에서 평균 몇 픽셀 어긋났나.
+
+**① 2018, 첫 학습 기반 펴기: DocUNet** (원문 확인. K. Ma 외, "DocUNet: Document Image Unwarping via A Stacked U-Net," CVPR 2018)
+
+> "we develop the first learning-based method to achieve this goal." (p.1, 초록)
+
+> "Because large-scale real-world data with ground truth deformation is difficult to obtain, we create a synthetic dataset with approximately 100 thousand images" (p.1, 초록)
+
+→ 그전에는 스테레오 카메라·구조광 같은 장비를 쓰거나, 글자 줄을 따라가는 손으로 만든 규칙을 썼다. DocUNet은 평평한 문서 사진을 컴퓨터로 2D로 구겨 **약 10만 장**을 만들고, U-Net 두 개를 쌓아 픽셀별 지도를 배우게 했다. 글자 줄 규칙 방법(Tian & Narasimhan)이 MS-SSIM **0.13**, LD **33.69**, 212초였던 것을 **0.41, 14.08, 4초**로 바꿨다(Table 1). 규칙 방법은 글자 줄이 없는 그림·표 영역에서 무너졌다고 원문이 설명한다.
+
+**② 2019, 종이의 3D 모양을 먼저 맞히다: DewarpNet + Doc3D 데이터** (원문 확인. S. Das 외, "DewarpNet: Single-Image Document Unwarping With Stacked 3D and 2D Regression Networks," ICCV 2019)
+
+> "the 3D geometry of the document not only determines the warping of its texture but also causes the illumination effects." (p.1, 초록)
+
+→ 종이가 어떻게 휘었는지(3D 모양)가 글자의 찌그러짐과 **그늘** 둘 다를 만든다. 그래서 3D 좌표를 먼저 예측하고 그다음 펴기 지도를, 마지막에 그늘 제거를 한다. 실제로 구긴 종이의 3D 모양을 깊이 카메라로 잰 뒤 문서 그림을 입혀 렌더링한 **Doc3D 약 100,000장**을 만들었다(어디까지나 합성 사진이다). DocUNet 벤치마크에서 MS-SSIM **0.41 → 0.4735**, LD **14.08 → 8.95**, 글자 인식 오류율(CER) **0.6178(원본) → 0.2692**(Table 2·3).
+
+**③ 2019, 작은 조각으로 나눠 펴고 조명도 고치다: DocProj** (원문 확인. X. Li 외, "Document Rectification and Illumination Correction using a Patch-based CNN," SIGGRAPH Asia 2019, arXiv:1909.09470)
+
+> "our approach seeks to first learn the distortion flow on input image patches rather than the entire image." (p.1)
+
+→ 사진 전체의 복잡한 구김보다 **작은 조각의 구김이 단순하다**는 생각. 조각별로 지도를 구해 이어 붙이고, 두 번째 신경망으로 고르지 않은 조명을 고친다.
+
+**④ 2021, 트랜스포머로 사진 전체를 한 번에 보다: DocTr** (원문 확인. H. Feng 외, "DocTr: Document Image Transformer for Geometric Unwarping and Illumination Correction," ACM MM 2021, arXiv:2110.12942)
+
+> "DocTr consists of a geometric unwarping transformer and an illumination correction transformer." (p.1, 초록)
+
+→ 트랜스포머(사진의 먼 곳끼리도 서로 참고하는 구조)로 펴기와 조명 보정을 두 단계로 한다. DocUNet 벤치마크에서 펴기만 LD **8.38**, 조명까지 MS-SSIM **0.4970**, CER **0.20**(Table 1). 같은 표의 DewarpNet(+조명)은 CER 0.35다.
+
+**⑤ 2021, 찾기와 펴기를 한 모델에: DocScanner** (원문 확인. H. Feng 외, "DocScanner: Robust Document Image Rectification with Progressive Learning," arXiv:2110.14968. 실린 학술지·학회는 확인 못 함)
+
+> "DocScanner maintains a single estimate of the rectified image, which is progressively corrected with a recurrent architecture." (p.1, 초록)
+
+→ 먼저 **문서 위치 모듈**이 배경을 지우는 마스크를 만들고(2-a의 일), 그다음 펴기 지도를 여러 번 조금씩 고친다. 이 프로젝트처럼 "찾기 → 펴기"를 잇되, 두 단계 모두 학습한다.
+
+**⑥ 2022, 3D 모양 + 글자 줄: DocGeoNet** (원문 확인. H. Feng 외, "Geometric Representation Learning for Document Image Rectification," ECCV 2022, arXiv:2210.08161)
+
+→ 3D 모양(전체 휨)과 **글자 줄**(펴면 곧아야 하는 선, 부분 휨)을 함께 배운다. 배경이 복잡하고 조명이 다양한 실제 사진 300장 벤치마크 **DIR300**을 새로 냈다. DIR300에서 DocTr MS-SSIM 0.6160 / LD 7.21 → DocGeoNet **0.6380 / 6.40**(Table 2).
+
+> "when increasing the camera distance, the background area becomes larger and the performance drops." (arXiv 판 보충 자료, PDF p.24)
+
+→ 펴기 모델들은 **문서가 사진을 거의 채운 경우**로 학습했다. 멀리서 찍어 배경이 넓으면 나빠진다. 그래서 2-a의 위치 찾기가 여전히 필요하다.
+
+**⑦ 2022, 합성 데이터의 벽을 실제 사진으로: PaperEdge** (원문 확인. K. Ma 외, "Learning From Documents in the Wild to Improve Document Unwarping," SIGGRAPH 2022)
+
+> "The state-of-the-art approach relies on purely synthetic data to train deep networks for unwarping." (p.1, 초록)
+
+→ 합성 사진으로만 배운 모델은 실제 사진에서 약하다. 실제 문서 사진 **5,000장**(DIW)을 모으고, 정답 펴기 지도 대신 쉽게 표시할 수 있는 **종이 테두리만** 표시했다. 1단계(Enet)는 테두리로 큰 모양을 펴고, 2단계(Tnet)는 글자 무늬로 세부를 편다. 이 프로젝트에서 사람이 꼭짓점 20장을 찍은 것과 비슷한 "싼 정답"으로 배우는 방식이다. 또 기존 숫자의 약점도 지적했다.
+
+> "MS-SSIM is very sensitive to perceptually negligible perturbations" (p.2)
+
+→ 논문 그림(Fig. 6)의 예에서, 눈으로는 차이가 없는 결과를 10픽셀 위로 옮기기만 했는데 MS-SSIM이 0.67과 0.49로 크게 갈렸다. 그래서 새 지표 AD(Aligned Distortion)를 냈다.
+
+**⑧ 2023, 경계가 잘리거나 아예 없는 문서: DocTr++** (원문 확인. H. Feng 외, "Deep Unrestricted Document Image Rectification," IEEE TMM 2023, arXiv:2304.08796)
+
+> "existing advanced algorithms are limited to processing restricted document images, i.e., the input images must incorporate a complete document." (p.1, 초록)
+
+→ 이 프로젝트의 **화면 밖 모서리 7장**과 가장 직접 연결되는 논문이다. 사진을 (가) 경계가 다 보임, (나) 경계 일부만 보임, (다) 경계가 하나도 안 보임(글자 영역만 찍음)으로 나누고, Doc3D 10만 장을 이 세 경우가 되도록 무작위로 잘라 학습했다. 세 경우를 섞은 새 실제 사진 벤치마크 **UDIR**에서 DocTr의 MS-SSIM 0.38 / LD 18.80을 **0.45 / 12.47**로, 글자 오류율을 **39.86% → 22.88%**로 낮췄다(Table II, PDF p.11). 꼭짓점을 찾지 않고 **보이는 글자 줄과 모양에서 휨을 바로 푼다**는 점이 규칙(꼭짓점 4개가 있어야 행렬을 만든다)과 근본적으로 다르다.
+
+**⑨ 2023, 격자 하나로 가볍게: UVDoc** (원문 확인. F. Verhoeven 외, "UVDoc: Neural Grid-based Document Unwarping," SIGGRAPH Asia 2023, arXiv:2302.02887)
+
+> "implicitly encoding the coupling between the shape of a 3D piece of paper and its 2D image." (p.1, 초록)
+
+→ 픽셀마다가 아니라 **성긴 격자**의 3D 위치와 2D 펴기 위치를 함께 예측한다. 합성이지만 실제 종이를 구겨 3D를 잰 더 사실적인 UVDoc 데이터를 냈다. 학습할 값이 **8M**(백만 개)로, DewarpNet의 86.9M보다 10배 이상 작다. 아래 표는 이 논문이 **같은 조건으로 다시 잰** DocUNet 벤치마크 결과다(Table 2, 64번 문서 2장 제외).
+
+| 모델 | MS-SSIM ↑ | LD ↓ | CER ↓ | 학습할 값 |
+|---|---|---|---|---|
+| DewarpNet (2019) | 0.472 | 8.38 | 0.217 | 86.9M |
+| DocTr (2021) | 0.509 | 7.78 | 0.181 | 26.9M |
+| PaperEdge (2022) | 0.472 | 7.98 | 0.193 | 36.6M |
+| DocGeoNet (2022) | 0.504 | 7.70 | 0.190 | 24.8M |
+| UVDoc (2023) | **0.544** | **6.83** | 0.172 | **8M** |
+
+같은 DewarpNet이 자기 논문에서는 0.4692 / 8.98, 여기서는 0.472 / 8.38이다. **같은 모델도 재는 방식(MATLAB 버전, 제외한 사진)에 따라 숫자가 바뀐다.** 논문끼리 숫자를 비교할 때는 한 논문 안의 표끼리만 보는 것이 안전하다.
+
+**⑩ 2024, 한 모델로 다섯 가지 복원: DocRes** (원문 확인. J. Zhang 외, "DocRes: A Generalist Model Toward Unifying Document Image Restoration Tasks," CVPR 2024, arXiv:2405.04408)
+
+> "a generalist model that unifies five document image restoration tasks including dewarping, deshadowing, appearance enhancement, deblurring, and binarization." (p.1, 초록)
+
+→ 이 프로젝트의 C단계(펴기)와 D단계(이진화)를 **한 모델**이 한다. 어떤 일을 할지는 입력 사진에서 뽑은 보조 정보(프롬프트)로 정한다.
+
+**조명·그림자 쪽 갈래**
+
+**BEDSR-Net (2020)** (원문 확인. Y.-H. Lin 외, "BEDSR-Net: A Deep Shadow Removal Network from a Single Document Image," CVPR 2020)
+
+> "Most existing shadow removal algorithms for document images use hand-crafted heuristics and are often not robust to documents with different characteristics." (p.1, 초록)
+
+→ 이 프로젝트의 적응형 이진화도 "블록 21, C 10"이라는 손으로 정한 값이고, 블록을 101로 키우면 그림자 경계에 검은 띠가 남았다([report.md 4절](report.md#4-규칙-기반의-한계)). BEDSR-Net은 문서 바탕색을 먼저 추정하고, 그 정보로 그림자 없는 사진을 만드는 첫 문서 전용 그림자 제거 신경망이다. 합성 그림자 사진으로 배웠다.
+
+**DocShadow (2023)** (원문 확인. Z. Li 외, "High-Resolution Document Shadow Removal via A Large-Scale Real-World Dataset and A Frequency-Aware Shadow Erasing Net," ICCV 2023, arXiv:2308.14221)
+
+→ 실제로 찍은 고해상도(2462×3699) 그림자/그림자 없음 쌍 **7천 쌍 이상**(SD7K)을 모았다. 기존 데이터보다 10배 크다고 한다.
+
+#### 3. 대표 모델 한눈에
+
+| 모델 | 연도·학회 | 입력 → 출력 | 핵심 아이디어 | 이 프로젝트의 어떤 한계를 푸나 | 원문 확인 | 링크 |
+|---|---|---|---|---|---|---|
+| SmartDoc 2015 (대회) | ICDAR 2015 | 영상 프레임 → 사각형 | 규칙 기반 8팀 비교, Jaccard | (기준선) 규칙이 가림에 약함을 보여 줌 | 확인 | [PDF](https://marcalr.github.io/pdfs/ICDAR15e.pdf) |
+| Javed & Shafait | ICDAR 2017 | 사진 → 꼭짓점 4개 | CNN 꼭짓점 회귀 + 반복 정밀화 | 값 고르기, 복잡한 배경 | **못 함** (2차 인용만) | [코드](https://github.com/KhurramJaved96/Recursive-CNNs) |
+| OctHU-PageScan | arXiv 2020 | 사진 → 문서 마스크 | 가벼운 U-Net 분할 | 그림자·저대비 경계, 값 고르기 | 확인 | [arXiv](https://arxiv.org/abs/2004.01317) |
+| HoughEncoder | ICIP 2020 | 사진 → 문서 마스크 | 고속 허프 변환을 신경망 층으로 | 규칙의 직선 정보 + 학습 | **못 함** (2차 인용만) | [DOI](https://doi.org/10.1109/ICIP40778.2020.9191182) |
+| 개선된 허프 방법 | Computer Optics 2021 | 사진 → 사각형 | 규칙 기반, 엣지 + 색, 휴대폰 65ms | (대조군) 규칙의 최선과 그 한계 | 확인 | [arXiv](https://arxiv.org/abs/2106.09987) |
+| LDRNet | ECML-PKDD 2022 | 사진 → 꼭짓점 + 문서 종류 | 가벼운 꼭짓점 회귀, 가려진 꼭짓점 예측 | 화면 밖 꼭짓점, 어두움·저대비, 오탐 | 확인 | [arXiv](https://arxiv.org/abs/2206.02136) |
+| DocUNet | CVPR 2018 | 구겨진 문서 → 펴기 지도 | 첫 학습 기반 펴기, 2D 합성 10만 장, 벤치마크 130장 | 구겨짐(#1, #3) | 확인 | [PDF](https://www3.cs.stonybrook.edu/~cvl/content/papers/2018/Ma_CVPR18.pdf) |
+| DewarpNet | ICCV 2019 | 문서 → 3D 좌표 → 펴기 지도 → 그늘 제거 | 3D 모양 먼저, Doc3D 10만 장 | 구겨짐, 그늘 | 확인 | [PDF](https://openaccess.thecvf.com/content_ICCV_2019/papers/Das_DewarpNet_Single-Image_Document_Unwarping_With_Stacked_3D_and_2D_Regression_ICCV_2019_paper.pdf) |
+| DocProj | SIGGRAPH Asia 2019 | 문서 조각 → 조각별 지도 → 이어 붙임 + 조명 | 조각 단위 학습 | 구겨짐, 고르지 않은 조명 | 확인 | [arXiv](https://arxiv.org/abs/1909.09470) |
+| DocTr | ACM MM 2021 | 문서 → 펴기 지도 → 조명 보정 | 트랜스포머 두 단계 | 구겨짐, 그림자 | 확인 | [arXiv](https://arxiv.org/abs/2110.12942) |
+| DocScanner | arXiv 2021 | 사진 → 마스크 → 반복 펴기 | 찾기 + 펴기 결합, 반복 보정 | 찾기와 펴기 모두 | 확인 (게재처는 못 함) | [arXiv](https://arxiv.org/abs/2110.14968) |
+| DocGeoNet | ECCV 2022 | 문서 → 3D 모양 + 글자 줄 → 펴기 지도 | 전체 휨 + 부분 휨 함께 | 구겨짐 | 확인 | [arXiv](https://arxiv.org/abs/2210.08161) |
+| PaperEdge | SIGGRAPH 2022 | 문서 → 테두리 기반 펴기 → 무늬 기반 펴기 | 실제 사진 5,000장, 테두리만 표시 | 합성 데이터와 실제의 차이 | 확인 | [PDF](https://zhixinshu.github.io/pdf/SIGGRAPH_22_PAPEREDGE.pdf) |
+| DocTr++ | IEEE TMM 2023 | 경계 있음·일부·없음 사진 → 펴기 지도 | 꼭짓점 없이 펴기, Doc3D 무작위 자르기 | **화면 밖 모서리 7장** | 확인 | [arXiv](https://arxiv.org/abs/2304.08796) |
+| UVDoc | SIGGRAPH Asia 2023 | 문서 → 3D 격자 + 2D 펴기 격자 | 성긴 격자, 8M 값 | 구겨짐 (가볍게) | 확인 | [arXiv](https://arxiv.org/abs/2302.02887) |
+| DocRes | CVPR 2024 | 사진 + 작업 프롬프트 → 복원 결과 | 펴기·그림자·선명화·흐림 제거·이진화를 한 모델로 | C·D단계 전체 | 확인 | [arXiv](https://arxiv.org/abs/2405.04408) |
+| BEDSR-Net | CVPR 2020 | 그림자 사진 → 그림자 없는 사진 | 바탕색 추정 + 주의 지도 | 그림자 행 0/5, 이진화 블록 딜레마 | 확인 | [PDF](https://openaccess.thecvf.com/content_CVPR_2020/papers/Lin_BEDSR-Net_A_Deep_Shadow_Removal_Network_From_a_Single_Document_CVPR_2020_paper.pdf) |
+| DocShadow | ICCV 2023 | 고해상도 그림자 사진 → 그림자 없는 사진 | 실제 7천 쌍, 주파수 분리 | 그림자 | 확인 | [arXiv](https://arxiv.org/abs/2308.14221) |
+
+#### 4. 정직한 한계: 학습도 공짜가 아니다
+
+- **데이터가 곧 가정이다.** 규칙은 사람이 가정을 코드에 썼고, 학습은 가정이 데이터에 들어간다. 펴기 모델 대부분이 합성 데이터(Doc3D 약 10만 장)로 배웠다. DocProj는 "our method may fail when the document is too distinct from synthesized data"(PDF p.10)라고 적었고, DewarpNet은 값싼 깊이 카메라가 잔주름을 못 잡아 **심하게 구긴 종이 샘플이 부족하다**고 스스로 밝혔다(PDF p.8). DocGeoNet은 배경이 넓은 사진에서 성능이 떨어진다고 했다. 이 프로젝트의 콜라주(#19)나 배경 없는 사진(#16)처럼 학습 데이터에 없는 경우는 학습 모델도 틀릴 수 있다.
+- **사진에 없는 내용은 학습으로도 생기지 않는다.** LDRNet은 사진 밖 꼭짓점 **좌표**를 추정하고, DocTr++는 **보이는 부분**을 편다. 찍히지 않은 글자를 되살리는 것은 아니다. R13 실험에서 본 "꼭짓점을 맞혀도 화면 밖 내용은 검정"([report.md R13](report.md#r13-변-연장으로-꼭짓점-복원-나중에-더한-실험))은 학습 모델에도 그대로 해당한다. (DocTr++가 잘린 영역 밖을 채우지 않는다는 것은 학습 데이터를 "자른 사진"으로 만든 방식에서 읽은 해석이고, 원문에 이 문장이 그대로 있지는 않다.)
+- **계산량.** 이 프로젝트의 조절 값은 13개, 가우시안 블러는 원본 크기에서 0.88ms다. 위 펴기 모델은 학습할 값이 8M~86.9M이고, DocTr++ 표(Table III, GPU)의 처리 속도는 초당 0.11~11.29장이다. DocShadow는 "not able to run on real-time or on edge devices, such as mobile phones"(PDF p.8)라고 적었다. 2021년 허프 논문이 휴대폰에서는 신경망이 아직 애매하다고 본 이유다.
+- **설명하기 어렵다.** 이 프로젝트는 실패 13장마다 "R7 때문", "R4의 10% 때문"처럼 어느 규칙이 틀렸는지 짚을 수 있었다([report.md 2절](report.md#2-실패-원인-분석)). 수백만 개 가중치가 낸 답은 왜 틀렸는지 같은 방식으로 짚기 어렵다. 고치는 방법도 "규칙 한 줄"이 아니라 "그런 사진을 더 모아 다시 학습"이다.
+- **숫자 자체도 흔들린다.** PaperEdge는 MS-SSIM이 10픽셀 이동에도 크게 바뀐다고 보였고, 같은 DewarpNet이 논문마다 다른 값으로 실린다(위 UVDoc 표). "몇 점 올랐다"는 한 논문 안의 표끼리만 비교해야 한다.
+- **규칙이 늘 지는 것도 아니다.** SmartDoc의 깔끔한 배경, 2021년 허프 방법(0.9866, 휴대폰 65ms)처럼 조건이 맞으면 규칙이 학습만큼 정확하고 훨씬 가볍다. 학습이 필요한 곳은 **가정이 깨지는 사진**(가림·화면 밖·그림자·구김)이다. 이 프로젝트에서 실패한 13장이 바로 그런 사진이었다.
+- **이 과제에서 하지 않은 것.** 명세가 OpenCV·NumPy 중심이고 딥러닝 프레임워크를 쓰지 않으므로([report.md 5절](report.md#5-학습-기반-접근이-필요한-이유)) 위 모델은 **구현하지도, 이 20장에 돌려 보지도 않았다.** 이 절은 조사다. 위 모델로 같은 20장(특히 화면 밖 7장, 그림자 5장, 구겨진 #1·#3)을 다시 재 보는 것이 report.md 5절 가설을 확인하는 다음 단계다.
+
+**원문을 확인하지 못한 것**: Javed & Shafait 2017(ICDAR), HU-PageScan 2020(IET Image Processing), HoughEncoder 2020(ICIP)은 무료 원문을 찾지 못해 다른 논문의 설명만 2차 인용했다. DocScanner가 최종적으로 실린 학술지·학회는 확인하지 못했다(arXiv v3, 2022년 12월 판만 확인).
 
 ### 참고 자료
 

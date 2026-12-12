@@ -1,0 +1,6 @@
+rule_set,strict,visible,fixed_vs_final,broken_vs_final,changed_marks,false_positive_nondoc,marks
+R1~R8 (최종),7,10,,,,0,..ffSS.Sv.SS.vS.fvSf
+"R1~R8 + R13 (지지 여유 1px, 바꾸기 전)",7,10,,,#9 .→f; #15 .→f,0,..ffSS.SvfSS.vSffvSf
+"R13만 (지지 여유 1px, 바꾸기 전)",5,6,,5 7,#2 f→v; #3 f→.; #5 S→.; #7 S→.; #8 v→.; #9 .→f; #13 v→.; #15 .→f; #17 v→.; #19 f→.,0,..v.S....fSS..Sff.S.
+R1~R8 + R13,7,10,,,#15 .→f,0,..ffSS.Sv.SS.vSffvSf
+R13만,7,8,,,#2 f→v; #8 v→.; #13 v→.; #15 .→f; #17 v→.; #19 f→.,0,..vfSS.S..SS..Sff.S.

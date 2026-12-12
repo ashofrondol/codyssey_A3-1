@@ -91,7 +91,7 @@ def main():
               f"윤곽선 {r.search.n_all}개 → 면적 통과 {n_big}개, 거절 {[(k, why) for _, k, why in r.search.rejected]}, "
               f"판정: {verdict}")
     fig.suptitle("단계별 중간 결과: 같은 코드를 성공 사진(#7)과 실패 사진(#6)에 돌린 것. "
-                 "#6은 Canny 50/150에서 왼쪽·위 테두리가 끊겨 사각형이 닫히지 않고, 25/75로 낮추면 이어진다", y=1.0, fontsize=13)
+                 "#6은 Canny 50/150에서 위·오른쪽 테두리가 끊겨 사각형이 닫히지 않고, 25/75로 낮추면 이어진다", y=1.0, fontsize=13)
     save(fig, FIGURE_DIR / "theory_stages.png")
 
     # ---------- 2) 단계별 비교 숫자 ----------
