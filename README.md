@@ -155,6 +155,10 @@ scanner.py                         pipeline.scan(image, params)
 - **실제 효과**: #7에서 Canny low(50)를 넘는 기울기 픽셀이 블러 없음 114,231개 → 블러 7에서 46,319개로 줄었고, Canny 엣지는 18,558 → 11,099픽셀이 됐다. 블러 15에서는 2,196픽셀만 남아 검출에 실패했다([logs/exp_theory.log](logs/exp_theory.log)). Canny 50/150에서 블러 크기별 20장 성공은 1: 8장, 3·5·7: 7장, 9: 6장, 11: 4장, 15: 1장이다([results/param_grid.csv](results/param_grid.csv)).
 - **깨지는 조건**: 블러가 테두리 근처의 다른 물체까지 섞을 때. #17은 블러 7에서 종이 테두리와 검은 집게가 한 덩어리가 되어 실패하고, 블러 1(블러 없음)에서만 성공한다(0.6%). 위 숫자처럼 이 20장에서는 블러 1이 1장 더 많지만, 같은 20장에서 고른 값이라 기본값을 바꾸지 않았다([파라미터 관리](#파라미터-관리)). 블러가 너무 크면 약한 테두리가 사라진다(블러 15에서 20장 중 1장).
 
+**필터를 어떻게 적용하나: 슬라이딩 윈도우** ([logs/exp_blur_sliding.log](logs/exp_blur_sliding.log)): 블러는 작은 가중치 표(필터)를 사진 위에 겹쳐 놓고 → 겹친 칸끼리 곱하고 → 모두 더해 가중치 합으로 나눈 값을 필터 가운데 칸 자리에 적은 뒤 → 한 칸 옮겨 반복하는 계산이다(**컨볼루션**). 아래 그림은 #7 종이 테두리의 8×8 조각에 3×3 필터 [[1,2,1],[2,4,2],[1,2,1]] ÷ 16을 놓은 세 위치다. 첫 칸은 158×1 + 154×2 + 140×1 + … 9개를 더한 2,482 ÷ 16 = 155, 한 칸 오른쪽은 2,256 ÷ 16 = 141이다. 모든 칸은 **원본 값**으로 계산하고(앞에서 블러한 값을 다시 쓰지 않음), 필터가 사진 밖으로 나가는 가장자리는 사진을 거울처럼 접어 채운다(`BORDER_REFLECT_101`). 손 계산 36칸은 `cv2.filter2D`와 차이 0으로 같았다. 앱의 7×7 필터도 같은 방법으로 49칸을 곱해 더하며, OpenCV는 이를 가로 7칸 → 세로 7칸 두 번으로 나눠 14번만 곱한다(결과는 같다, 보너스 1에서 확인).
+
+![가우시안 블러의 슬라이딩 윈도우 계산](figures/mech_blur_sliding.png)
+
 **단계 안에서 일어나는 일** ([logs/exp_mechanics.log](logs/exp_mechanics.log)): #7 테두리를 가로지르는 한 줄(y=300)에서 책상 부분의 흔들림(표준편차)은 8.1 → 1.8, 이웃끼리 차이의 최대는 21 → 2로 줄었지만, 종이와 책상의 밝기 차(계단 높이)는 50.2 → 50.0으로 거의 그대로다. 앱이 쓰는 7×7 가중치는 가운데 칸이 324/4096, 모서리 칸이 4/4096으로 81배 차이 나고, 가운데 3×3이 전체 무게의 51.7%를 차지한다. 참고로 `GaussianBlur(gray, (7, 7), 0)`은 sigma 공식 대신 OpenCV가 7칸 이하 커널에 쓰는 고정 표(1차원 [2, 7, 14, 18, 14, 7, 2] / 64)를 쓰며, sigma 1.4로 계산한 1차원 값과는 칸마다 0.007 이하로 다르다.
 
 ![블러: 7×7 가중치, 블러 전후 숫자, 한 줄 밝기 프로필](figures/mech_blur.png)
@@ -474,6 +478,7 @@ bash scripts/run_all.sh
 | 구조 그림 | `uv run python experiments/exp_architecture.py` | [logs/exp_architecture.log](logs/exp_architecture.log), `figures/architecture_*.png` |
 | 단계별 이론 숫자와 그림 | `uv run python experiments/exp_theory.py` | [logs/exp_theory.log](logs/exp_theory.log), [figures/theory_stages.png](figures/theory_stages.png) |
 | 단계 안의 원리 그림 (Canny 설명용 재구현 일치 확인 포함) | `uv run python experiments/exp_mechanics.py` | [logs/exp_mechanics.log](logs/exp_mechanics.log), `figures/mech_*.png` |
+| 블러의 슬라이딩 윈도우 계산 그림 | `uv run python experiments/exp_blur_sliding.py` | [logs/exp_blur_sliding.log](logs/exp_blur_sliding.log), [figures/mech_blur_sliding.png](figures/mech_blur_sliding.png) |
 | 블러 대신 SVD 저랭크 근사 비교 | `uv run python experiments/exp_svd_vs_blur.py` | [logs/exp_svd_vs_blur.log](logs/exp_svd_vs_blur.log), [figures/svd_vs_blur.png](figures/svd_vs_blur.png) |
 | 실험 규칙 R13 (변 연장으로 꼭짓점 복원) | `uv run python experiments/exp_r13.py` | [logs/exp_r13.log](logs/exp_r13.log), `results/r13_*.csv`, `figures/r13_*.png` |
 | 앱 동작 (에러, 저장, 트랙바, 웹캠) | `uv run python experiments/exp_app_demo.py` | [logs/exp_app_demo.log](logs/exp_app_demo.log), [results/app_errors.csv](results/app_errors.csv) |
@@ -503,7 +508,7 @@ codyssey_A3-1/
 │   ├── metrics.py       # 정답 비교 (꼭짓점 오차, 보이는 영역 IoU)
 │   └── plotting.py      # 그림 공통 설정 (AppleGothic, 저장)
 ├── experiments/         # exp_eda, exp_evaluate, exp_param_grid, exp_param_fine, exp_failures, exp_rules, exp_binarize,
-│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_mechanics, exp_svd_vs_blur, exp_r13, exp_app_demo, exp_overview, common.py
+│                        # exp_bonus_conv/aspect/pdf, exp_architecture, exp_theory, exp_mechanics, exp_blur_sliding, exp_svd_vs_blur, exp_r13, exp_app_demo, exp_overview, common.py
 ├── scripts/             # download_data.py, build_annotations.py, run_all.sh
 ├── tests/              # test_core.py (정렬, 기하, 블러 일치, 에러 처리, 파이프라인, 지표, PDF), test_r13.py (R13)
 ├── annotations/         # 정답 꼭짓점 20장, 촬영 조건 (git 포함)
