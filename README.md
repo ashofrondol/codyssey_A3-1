@@ -409,6 +409,16 @@ pip install -r requirements.txt
 uv sync
 ```
 
+**Ubuntu 24.04 LTS (OrbStack 등 리눅스)**: 시스템 패키지와 uv를 먼저 설치하고 `uv sync --locked`를 쓴다. `fonts-nanum`은 그림의 한글(NanumGothic), `libgl1`·`libglib2.0-0t64`는 OpenCV, `libgomp1`은 병렬 계산용이다. 리눅스 가상 머신에는 창과 카메라가 없으므로 `src/scanner.py 사진.png --no-gui`, `src/webcam.py --source 영상.mp4 --no-window`로 실행해 결과 파일을 본다.
+
+```bash
+sudo apt-get update && sudo apt-get install -y git curl ca-certificates fontconfig fonts-nanum libgl1 libglib2.0-0t64 libgomp1
+```
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.local/bin/env && uv sync --locked
+```
+
 데이터 받기 (표준 테스트 이미지 20장 → `data/images/`, git 제외):
 
 ```bash

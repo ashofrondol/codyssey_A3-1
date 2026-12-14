@@ -1,4 +1,4 @@
-"""그림 공통 설정: 한글 글꼴(AppleGothic), 마이너스 기호 깨짐 방지, 저장."""
+"""그림 공통 설정: 한글 글꼴(macOS AppleGothic, Ubuntu NanumGothic), 마이너스 기호 깨짐 방지, 저장."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -9,10 +9,17 @@ import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+
+
+def pick_fonts(*names: str) -> list[str]:
+    """설치된 글꼴만 순서대로 남긴다. macOS는 AppleGothic, Ubuntu는 NanumGothic(fonts-nanum)이 잡힌다."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    return [n for n in names if n in installed] + ["DejaVu Sans"]
 
 
 def setup_korean() -> None:
-    plt.rcParams["font.family"] = "AppleGothic"
+    plt.rcParams["font.family"] = pick_fonts("AppleGothic", "NanumGothic", "Malgun Gothic")
     plt.rcParams["axes.unicode_minus"] = False
     plt.rcParams["figure.dpi"] = 110
 

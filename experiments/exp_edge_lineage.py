@@ -14,7 +14,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import FancyArrowPatch, Patch
 
 from common import FIGURE_DIR, Tee
-from plotting import save, setup_korean
+from plotting import pick_fonts, save, setup_korean
 
 ACCENT = "#C8442B"      # 이 과제가 쓰는 기술
 ACCENT_BG = "#FBE3DC"
@@ -114,7 +114,7 @@ def main():
     tee = Tee("exp_edge_lineage")
     setup_korean()
     # AppleGothic에는 굵은 글꼴과 á·− 글자가 없어 Apple SD Gothic Neo를 먼저 쓴다
-    plt.rcParams["font.family"] = ["Apple SD Gothic Neo", "AppleGothic", "DejaVu Sans"]
+    plt.rcParams["font.family"] = pick_fonts("Apple SD Gothic Neo", "AppleGothic", "NanumGothic")
     fig, ax = plt.subplots(figsize=(21, 11.5))
     x0, x1 = xpos(1958), xpos(2025.5)
 
