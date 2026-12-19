@@ -2,7 +2,7 @@
 
 > 분야: AI/SW 심화 · 컴퓨터 비전 · 학습시간: 60시간 · 필수
 >
-> 과제 명세 원문: [docs/A3-1.pdf](docs/A3-1.pdf) · 분석 보고서: [report.md](report.md) · 공부 순서와 개념 정리: [STUDY.md](STUDY.md) · 발표 자료: [docs/presentation.html](docs/presentation.html) (브라우저로 열기, ← → 이동, N 발표자 노트)
+> 분석 보고서: [report.md](report.md) · 공부 순서와 개념 정리: [STUDY.md](STUDY.md) · 발표 자료: [docs/presentation.html](docs/presentation.html) (브라우저로 열기, ← → 이동, N 발표자 노트)
 
 ## 목차
 
@@ -985,7 +985,7 @@ codyssey_A3-1/
 ├── annotations/         # 정답 꼭짓점 20장, 촬영 조건 (git 포함)
 ├── logs/  results/  figures/   # 실행 결과 (git 포함)
 ├── data/  outputs/      # 사진, 앱이 저장한 결과 (git 제외)
-├── report.md  STUDY.md  docs/A3-1.pdf  docs/dataset_survey.md  docs/presentation.html (발표 자료)
+├── report.md  STUDY.md  docs/dataset_survey.md  docs/presentation.html (발표 자료)
 └── pyproject.toml  requirements.txt  uv.lock
 ```
 
@@ -1221,7 +1221,7 @@ codyssey_A3-1/
 
 ### 참고 자료
 
-- 과제 명세: [docs/A3-1.pdf](docs/A3-1.pdf)
+- 과제 명세: Codyssey 과제 원문 (저장소에 올리지 않음)
 - 표준 테스트 이미지: [cv19_test_images.zip](https://download.codyssey.kr/cv19_test_images.zip)
 - OpenCV 문서: [Canny](https://docs.opencv.org/4.x/da/d22/tutorial_py_canny.html), [Contours](https://docs.opencv.org/4.x/d4/d73/tutorial_py_contours_begin.html), [Geometric Transformations](https://docs.opencv.org/4.x/da/d6e/tutorial_py_geometric_transformations.html), [Image Thresholding](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html), [getGaussianKernel](https://docs.opencv.org/4.x/d4/d86/group__imgproc__filter.html)
 - 논문 사본: [Canny 1986](https://www.andrew.cmu.edu/course/42-731/handouts/canny1986.pdf), [Zhang & He 2007](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/11/Digital-Signal-Processing.pdf), [Otsu 1979](https://cw.fel.cvut.cz/old/_media/courses/a6m33bio/otsu.pdf), [Hartley & Zisserman 1장](https://www.robots.ox.ac.uk/~vgg/hzbook/hzbook2/HZintroduction.pdf)

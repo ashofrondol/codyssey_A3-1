@@ -6,3 +6,6 @@ __pycache__/
 data/
 outputs/
 .pytest_cache/
+
+# 과제 명세 원문은 저장소에 올리지 않는다
+docs/A*.pdf
