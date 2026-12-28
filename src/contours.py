@@ -21,7 +21,7 @@ def find_document_quad(edges: np.ndarray, min_area_ratio: float, eps_ratio: floa
                        use_hull: bool = False, eps_max: float | None = None) -> QuadSearch:
     """엣지 사진에서 문서 사각형을 찾는다.
 
-    규칙 번호 (README "핵심 동작"과 같은 번호. R1 블러, R2 Canny, R3 팽창은 이 함수 전에 처리된다)
+    규칙 번호 (README "먼저 알아 둘 것"의 표와 같은 번호. R1 블러, R2 Canny, R3 팽창은 이 함수 전에 처리된다)
     R4 면적이 사진의 min_area_ratio보다 작으면 버린다 (글자, 잡무늬). 윤곽선은 RETR_LIST로 모두 본다.
     R5 면적이 큰 순서로 top_k개만 본다. 문서는 사진에서 가장 큰 사각형이라고 가정한다.
     R6 approxPolyDP(허용 오차 = 둘레 × eps_ratio)로 줄인 꼭짓점이 정확히 4개여야 한다.

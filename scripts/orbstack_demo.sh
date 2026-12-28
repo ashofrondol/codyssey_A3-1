@@ -50,7 +50,7 @@ demo_steps() {
   step '핵심 테스트 18개' 'uv run python tests/test_core.py'
   step '영수증 사진 스캔 (창 없이, 단계별 사진과 PDF 저장 → outputs/demo/)' 'uv run python src/scanner.py "data/images/마켓24 서울역점 구매 영수증-2.png" --no-gui --stages --pdf --out outputs/demo'
   step '다른 문서 3장 스캔 (신청서, 명함, 운송장)' 'for f in "data/images/교육 프로그램 신청서가 놓인 책상-4.png" "data/images/코디세이 랩 홍길동 명함-3.png" "data/images/패턴 매트 위 배송 운송장-6.png"; do uv run python src/scanner.py "$f" --no-gui --match-orientation --out outputs/demo || exit 1; done'
-  step '한계 사례: 광택 테이블 위 거래명세서 (기본값으로는 문서 사각형을 못 찾는 것이 정상)' 'uv run python src/scanner.py "data/images/광택 테이블 위 한국어 거래명세서.png" --no-gui --out outputs/demo || echo "→ 예상한 실패: 기본값으로는 4꼭짓점 문서 사각형이 나오지 않는다. 규칙 기반의 한계는 README의 왜 학습 기반이 필요한가 절 참고"'
+  step '한계 사례: 광택 테이블 위 거래명세서 (기본값으로는 문서 사각형을 못 찾는 것이 정상)' 'uv run python src/scanner.py "data/images/광택 테이블 위 한국어 거래명세서.png" --no-gui --out outputs/demo || echo "→ 예상한 실패: 기본값으로는 4꼭짓점 문서 사각형이 나오지 않는다. 규칙 기반의 한계는 docs/07_why_learning.md 참고"'
 }
 
 full_steps() {
