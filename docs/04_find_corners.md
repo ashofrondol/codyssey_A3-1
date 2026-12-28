@@ -161,7 +161,7 @@
 
 > "Severe occlusions (background05) are very challenging." (p.3)
 
-→ 규칙이 깔끔한 배경에서는 이미 0.97까지 갔지만, **가려지거나 경계가 안 보이면 무너진다**는 것이 2015년에 이미 숫자로 나왔다. 이 프로젝트의 "화면 밖 7장 엄격 성공 0장"과 같은 모양의 실패다.
+→ 규칙이 깔끔한 배경에서는 이미 0.97까지 갔지만, **가려지거나 경계가 안 보이면 무너진다**는 것이 2015년에 이미 숫자로 나왔다. 이 프로젝트의 "화면 밖 7장, 기본 설정에서 엄격 성공 0장"과 같은 모양의 실패다.
 
 **③ 2017, CNN이 꼭짓점 4개를 직접 맞히다: Javed & Shafait** (**원문 확인 못 함**. K. Javed, F. Shafait, "Real-Time Document Localization in Natural Images by Recursive Application of a CNN," ICDAR 2017, pp.105–110)
 

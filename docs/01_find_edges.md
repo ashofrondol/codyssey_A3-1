@@ -229,4 +229,4 @@ Sobel 가로(gx) 커널
 
 ---
 
-[← 이전: 준비 지식](00_image_basics.md) · [README](../README.md) · [다음: 2차 미분으로 테두리 찾기 →](02_edge_second_derivative.md)
+[← 이전: 준비 지식](00_image_basics.md) · [README](../README.md) · [다음: 2차 미분으로 테두리 찾기 →](02_edge_second_derivative.md) · 처음이면 [B. 네 귀퉁이 고르기](04_find_corners.md)로
